@@ -1,11 +1,11 @@
 ---
 name: taiwanese-mandarin-translate
-description: Translate English into Traditional Chinese for Taiwan audiences, using natural Taiwanese Mandarin by default and a neutral ROC Mandarin register when the context is formal or public-facing.
+description: Translate English (or Simplified Chinese) into Traditional Chinese for Taiwan audiences, using natural Taiwanese Mandarin by default and a neutral ROC Mandarin register when the context is formal or public-facing. Do not trigger for Traditional Chinese de-AI rewriting or general copy polishing (use speak-human-tw instead).
 ---
 
 # Taiwanese Mandarin Translation and Localization
 
-Use this skill when the task needs English content translated into **Traditional Chinese used in Taiwan**, or when existing Chinese copy should be rewritten into more natural **Taiwanese Mandarin**.
+Use this skill specifically for **translation and cross-strait localization**: translating English into **Traditional Chinese used in Taiwan**, or converting Simplified Chinese / China-phrased copy into natural **Taiwanese Mandarin**. Do not use for Traditional Chinese de-AI rewriting or general prose polishing (use `speak-human-tw` instead).
 
 ## Style positioning
 
@@ -195,5 +195,5 @@ Prefer direct, natural Taiwan Mandarin sentence structure:
 ## Response style
 
 - By default, provide only the final translated Traditional Chinese text.
-- If the user asks for localization review instead of full translation, point out unnatural or China-leaning wording and rewrite it into Taiwan usage.
+- If the user asks for translation or cross-strait localization review instead of full translation, point out translationese or China-leaning wording and rewrite it into Taiwan usage (defer general Traditional Chinese de-AI polishing to `speak-human-tw`).
 - If multiple phrasings are all reasonable, prefer the most natural Taiwan wording unless the context calls for a more neutral ROC Mandarin written register.
