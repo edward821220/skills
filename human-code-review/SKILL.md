@@ -1,12 +1,12 @@
 ---
 name: human-code-review
-description: 以 ce-code-review 為審查引擎、speak-human-tw 潤飾輸出，進行 PR、commit 或 branch diff 的程式碼審查。支援關聯 Ticket 規格比對、PR 既有留言去重、Local 髒目錄 worktree 隔離審查，並支援選取發布 GitHub inline comments。
+description: 以內建五軸（正確性、可讀性、架構、安全、效能）靜態審查、speak-human-tw 潤飾輸出，進行 PR、commit 或 branch diff 的程式碼審查。支援關聯 Ticket 規格比對、PR 既有留言去重、Local 髒目錄 worktree 隔離審查，並支援選取發布 GitHub inline comments。
 ---
 
 # Human Code Review
 
 協調程式碼審查與 GitHub PR inline 留言發布。核心依賴：
-- **審查引擎**：**委派 `ce-code-review`**（`~/.pi/agent/git/github.com/EveryInc/compound-engineering-plugin/skills/ce-code-review/SKILL.md`）執行多 persona 審查，取得帶 severity（P0–P3）、confidence、file:line、suggested_fix 的 findings。本 skill 不自訂審查細則；多 persona 派發需要 `pi-subagents` 套件，未安裝時退為依其 severity rubric 自行靜態審查。判定採用其 merge bar：能實質提升程式碼健康度即 Approve，不以個人寫法風格卡關；對結構退化與安全漏洞嚴格把關。
+- **審查準則**：內建於 Step 2 的五軸審查（Correctness、Readability & Simplicity、Architecture、Security、Performance），由本 skill 自行靜態審查，不依賴外部審查 skill、不派 subagent。判定採用 merge bar：能實質提升程式碼健康度即 Approve，不以個人寫法風格卡關；對結構退化與安全漏洞嚴格把關。
 - **語氣與自然表達**：遵循 [`speak-human-tw`](../speak-human-tw/SKILL.md)（台灣繁中習慣、去 AI 味、明確點出 Why 與 How、保留英文技術術語；跳過文章潤稿確認清單）。
 - **審查執行原則（禁止跑測試與 Linter）**：審查過程**嚴禁執行專案建置（build/check）、測試套件（test suites）或 Linter / Formatter（clippy, eslint, typecheck 等）**。這些檢查皆由 CI 自動化流程把關。審查一律採用**靜態程式碼閱讀、Diff 分析、架構與 Domain Model 比對**，並透過「閱讀測試程式碼本身」來審查測試意圖與邊界覆蓋，不重複執行任何本機建置與測試指令。
 
@@ -40,12 +40,22 @@ description: 以 ce-code-review 為審查引擎、speak-human-tw 潤飾輸出，
 - **Commit / Branch / Working Tree**：`git show <COMMIT>`、`git diff origin/main...<BRANCH>` 或 `git diff HEAD`。
 
 ### Step 2：執行審查、去重並以人話輸出
-1. **委派 `ce-code-review` 產出 findings（純靜態分析）**：
-   - 將 Step 1 的審查目標（PR 編號、commit、branch 或 diff）交給 `ce-code-review` 執行，並把 Ticket 規格與驗收條件一併餵入作為審查上下文。取得的 findings 包含 severity（P0–P3）、confidence、file:line、suggested_fix。
-   - **Spec 缺口補審**：ce-code-review 審的是 diff 品質；另行核對 Ticket 驗收條件，補上「規格要求但未實作」的缺口。
-   - **嚴重度映射**：P0→`[Critical]`、P1→`[Required]`、P2→`[Consider]`、P3→`[Nit]`、`advisory` 類或非問題觀察→`[FYI]`。
-   - **完全靜態閱讀，不跑指令**：審查引擎與本 skill 的補審皆禁止執行 `cargo test`、`cargo check`、`cargo clippy`、`pnpm test`、`pnpm lint`、`tsc` 等任何測試或檢查指令，完全仰賴 code reading 與靜態邏輯推理；測試覆蓋以閱讀測試檔案內容判斷，不執行測試。
-   - **判定標準**：能實質提升程式碼健康度即給予 Approve，不以個人寫法風格卡關；對結構退化與安全漏洞嚴格把關，不接受「之後再修」。
+1. **依五軸靜態審查，產出 findings（單一 agent，不派 subagent）**：
+   - **先懂意圖**：讀 PR 目的與 Ticket 驗收條件，確認這次要達成的行為變化，再看 code。
+   - **先讀測試再讀實作**：只靠閱讀判斷測試是否驗證行為（而非實作細節）、邊界是否覆蓋、邏輯被改掉時測試抓不抓得到回歸。
+   - **逐檔過五軸**（每軸只問有判別力的問題）：
+     - **Correctness**：符合 Ticket 驗收條件？null／空值／邊界與錯誤路徑有處理？有 off-by-one、race condition、狀態不一致？
+     - **Readability & Simplicity**：命名清楚？有沒有可以更短的寫法？抽象是否值得（第三個使用情境前不泛化）？新條件是否硬塞進不相關的流程？重複出現的同形條件是否在暗示缺了 model 或 dispatcher？
+     - **Architecture**：符合既有 pattern？模組邊界與依賴方向正確？重構是減少概念數還是只是搬家？feature 專屬邏輯是否漏進共用模組？是否重造了既有 helper？型別邊界是否明確（不必要的 `any`／cast／靜默 fallback 蓋掉不清楚的 invariant）？
+     - **Security**：輸入在邊界驗證？無 secrets 外洩？授權檢查在位？無 injection／XSS？外部資料一律視為不可信？（需要深入時參考 `security-and-hardening`。）
+     - **Performance**：N+1？無界迴圈或無分頁的資料抓取？熱路徑上的大物件？該 async 卻同步？（需要深入時參考 `performance-optimization`。）
+   - **指出問題就附重構方向**：只說「太複雜」不算 finding。優先提出能讓整段分支、模式或層消失的做法（以型別模型或 dispatcher 取代條件鏈、合併重複分支、把 orchestration 與業務邏輯分開、刪掉只轉手的 wrapper），而不是把同樣的複雜度搬到別處。
+   - **下結論前先驗證**：對照 callers、guards、tests，被擋掉的就丟掉，不湊數；零 finding 是合法結果。base 既有的問題與本次引入的 regression 分開標示。
+   - **嚴重度標籤**（單一套，直接當 finding 標題前綴，不再另行映射）：`[Critical]` 阻擋合併（安全漏洞、資料遺失、功能壞掉）；`[Required]` 合併前必須處理；`[Consider]` 值得考慮但非必要；`[Nit]` 純風格，可忽略；`[FYI]` 資訊，無需動作。
+   - **排序與取捨**：依槓桿排序，正確性與安全優先，其次結構退化與可簡化處，最後才是其他。一個結構問題加十個 nit，結構問題就是整份 review；少數高信心 finding 勝過冗長清單。
+   - **Spec 缺口補審**：另行逐項核對 Ticket 驗收條件，補上「規格要求但未實作」的缺口。
+   - **完全靜態閱讀，不跑指令**：禁止執行 `cargo test`、`cargo check`、`cargo clippy`、`pnpm test`、`pnpm lint`、`tsc` 等任何測試、build 或檢查指令，也不做 mutation 實測；完全仰賴 code reading 與靜態邏輯推理。
+   - **判定標準**：能實質提升程式碼健康度即給予 Approve，不以個人寫法風格卡關；對結構退化與安全漏洞嚴格把關，不接受「之後再修」。以下情況預設提出更簡單的設計，僅在實質讓結構變差時才升為 `[Required]`：搬移而未減少複雜度的重構、讓大檔案繼續膨脹而不拆分、feature 邏輯進入共用模組、重造既有 canonical helper、以靜默 fallback 掩蓋不清楚的 invariant。
 2. **去重與既有討論過濾（僅 PR，嚴格執行）**：
    - **檢查核心：有沒有被提過、提的內容完不完整**（不用管作者後續是否有提交修改，原留言者會自行負責追蹤）：
      - **已提過且內容完整（一律略過不列）**：只要既有留言已明確點出該問題的核心事實或實質風險，即視為完整提出，**一律直接略過不列**。嚴禁以「補充重構程式碼、補充 ADR/文件說明、換句話說、或微調觀點」為由重複提出。
