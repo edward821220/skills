@@ -38,4 +38,5 @@ disable-model-invocation: true
 ## Phase 5 -- 驗證整體工程品質
 
 1. DELEGATE 若需要檢查修改後的 skill 或 skill chain 是否仍有缺漏引用、孤兒檔案或模組未回掛主 SOP，執行 `uv run .agents/skills/skill-engineering/scripts/analyze_skill_references.py --skill <skill-dir> [--skill <skill-dir> ...]` 重新盤點並比對結果。
-2. READ 回頭檢查最終結果是否符合本次已載入規則與已確認 plan：SOP 仍是最小可執行控制平面、已委派資源維持單一溯源且保留必要語意密度、優化任務已完成根因確認閘門、各模組邊界清楚、刪除項已清理、相關 skills 的 handoff 一致，且所有新增或修改樣板的章節標題、註解與說明文字皆以繁體中文為主；若不符合，立即修正。
+2. DELEGATE 若這次新增或修改了 skill 的 `description` 或觸發邊界，執行 `uv run .agents/skills/skill-engineering/scripts/check_skill_routing.py --skills-root <skills 根目錄> --focus <skill 名稱>` 檢查語意撞車與觸發排序；有撞車警示時先收斂邊界再交付。
+3. READ 回頭檢查最終結果是否符合本次已載入規則與已確認 plan：SOP 仍是最小可執行控制平面、已委派資源維持單一溯源且保留必要語意密度、優化任務已完成根因確認閘門、各模組邊界清楚、刪除項已清理、相關 skills 的 handoff 一致，且所有新增或修改樣板的章節標題、註解與說明文字皆以繁體中文為主；若不符合，立即修正。
