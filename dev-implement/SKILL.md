@@ -18,7 +18,7 @@ OpenSpec change 的實作入口。這裡只負責流程；標準都在 `../dev-s
 
 ## Phase 2 -- 定結構，並取得一次確認
 
-1. READ 讀取 `../dev-standards/rules/結構標準.md`，追過這次會碰到的模組、呼叫端與資料流。
+1. READ 讀取 `../dev-standards/rules/結構標準.md`，追過這次會碰到的模組、呼叫端與資料流；會新增或修改 API 時，再讀取 `../dev-standards/rules/API設計標準.md`。
 2. THINK 決定資料形狀、模組分工、要刪的舊碼與批次。每批都能獨立驗證，風險最高、最不確定的先做。spec 有矛盾、漏洞，或跟程式碼現況衝突時，列成待決定事項。
 3. WRITE 依 `templates/結構設計.md` 的骨架並參考 `templates/結構設計.example.md`，寫到 `/tmp/dev-<change>/structure.md`。
 4. READ 讀取 `../dev-standards/rules/派工與審查規則.md`，並執行 `uv run <本 skill 目錄>/../dev-standards/scripts/list_paseo_profiles.py` 取得模型選項。

@@ -1,12 +1,12 @@
 ---
 name: dev-standards
-description: dev-implement、dev-fix、dev-refactor 共用的結構標準、測試標準、完成標準，以及派工與審查規則。由這三個 skill 按路徑讀取，不單獨啟動。
+description: dev- 開頭的開發 skills 共用的結構、測試、完成、API 設計與文件標準，以及派工與審查規則。由這些 skills 與 clarify 按路徑讀取，不單獨啟動。
 disable-model-invocation: true
 ---
 
 # Dev Standards
 
-三個開發 skill 共用的單一溯源。標準只寫在這裡，其他 skill 只引用，不重述。
+開發 skills 共用的單一溯源。標準只寫在這裡，其他 skill 只引用，不重述。
 
 # SOP
 
@@ -14,7 +14,9 @@ disable-model-invocation: true
 
 1. READ 決定模組分工、資料形狀、要刪的舊碼，或判斷某個改動能不能自己決定時，讀取 `rules/結構標準.md`。
 2. READ 要寫、改或審測試時，讀取 `rules/測試標準.md`。
-3. READ 準備宣告一個批次或整件工作完成時，讀取 `rules/完成標準.md`。
+3. READ 設計、修改或審查 HTTP API、服務間呼叫、事件或對外函式庫介面時，讀取 `rules/API設計標準.md`。
+4. READ 撰寫、更新或檢查工程文件時，讀取 `rules/文件標準.md`。
+5. READ 準備宣告一個批次或整件工作完成時，讀取 `rules/完成標準.md`。
 
 ## Phase 2 -- 派工與獨立審查
 

@@ -23,7 +23,7 @@ description: 嚴謹地查出並修好 bug：先做出會重現問題的指令，
 
 ## Phase 3 -- 修正
 
-1. READ 讀取 `../dev-standards/rules/結構標準.md` 與 `../dev-standards/rules/測試標準.md`，決定修在哪一層；碰到自主界線就先問。
+1. READ 讀取 `../dev-standards/rules/結構標準.md` 與 `../dev-standards/rules/測試標準.md`，決定修在哪一層；修正會改到 API 時再讀取 `../dev-standards/rules/API設計標準.md`；碰到自主界線就先問。
 2. WRITE 先把最小案例寫成會失敗的測試並確認失敗原因正確，再做證據支持的最小修正。找不到適合的測試位置時，記錄原因並改用重現指令驗證。
 3. DELEGATE 搜尋同樣的錯誤是否出現在別處；範圍內的一起修，範圍外的列入回報。
 
