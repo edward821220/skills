@@ -47,8 +47,8 @@ description: 以內建五軸（正確性、可讀性、架構、安全、效能�
      - **Correctness**：符合 Ticket 驗收條件？null／空值／邊界與錯誤路徑有處理？有 off-by-one、race condition、狀態不一致？
      - **Readability & Simplicity**：命名清楚？有沒有可以更短的寫法？抽象是否值得（第三個使用情境前不泛化）？新條件是否硬塞進不相關的流程？重複出現的同形條件是否在暗示缺了 model 或 dispatcher？
      - **Architecture**：符合既有 pattern？模組邊界與依賴方向正確？重構是減少概念數還是只是搬家？feature 專屬邏輯是否漏進共用模組？是否重造了既有 helper？型別邊界是否明確（不必要的 `any`／cast／靜默 fallback 蓋掉不清楚的 invariant）？
-     - **Security**：輸入在邊界驗證？無 secrets 外洩？授權檢查在位？無 injection／XSS？外部資料一律視為不可信？（需要深入時參考 `security-and-hardening`。）
-     - **Performance**：N+1？無界迴圈或無分頁的資料抓取？熱路徑上的大物件？該 async 卻同步？（需要深入時參考 `performance-optimization`。）
+     - **Security**：輸入在邊界驗證？無 secrets 外洩？授權檢查在位？無 injection／XSS？外部資料一律視為不可信？
+     - **Performance**：N+1？無界迴圈或無分頁的資料抓取？熱路徑上的大物件？該 async 卻同步？
    - **指出問題就附重構方向**：只說「太複雜」不算 finding。優先提出能讓整段分支、模式或層消失的做法（以型別模型或 dispatcher 取代條件鏈、合併重複分支、把 orchestration 與業務邏輯分開、刪掉只轉手的 wrapper），而不是把同樣的複雜度搬到別處。
    - **下結論前先驗證**：對照 callers、guards、tests，被擋掉的就丟掉，不湊數；零 finding 是合法結果。base 既有的問題與本次引入的 regression 分開標示。
    - **嚴重度標籤**（單一套，直接當 finding 標題前綴，不再另行映射）：`[Critical]` 阻擋合併（安全漏洞、資料遺失、功能壞掉）；`[Required]` 合併前必須處理；`[Consider]` 值得考慮但非必要；`[Nit]` 純風格，可忽略；`[FYI]` 資訊，無需動作。
