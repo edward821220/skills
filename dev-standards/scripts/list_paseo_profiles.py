@@ -2,12 +2,11 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-"""列出 Paseo agent profiles 與實際模型；加上 --profile 時輸出 `paseo run` 參數。"""
+"""列出 Paseo agent profiles 的名稱；加上 --profile 時輸出 `paseo run` 參數。"""
 
 import argparse
 import json
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -22,24 +21,6 @@ def load_profiles(config_path: Path) -> list[dict]:
     return profiles
 
 
-def name_mismatch(profile: dict) -> list[str]:
-    """回傳名稱與實際設定不一致的地方。只比對名稱裡明確寫出的版本與強度。"""
-    name = profile.get("name", "").lower()
-    model = profile.get("model", "").lower()
-    problems = []
-    version = re.search(r"\d+(?:\.\d+)?", name)
-    if version:
-        in_name = version.group().replace(".", "-")
-        in_model = re.search(r"\d+(?:[.-]\d+)?", model)
-        if in_model and in_model.group().replace(".", "-") != in_name:
-            problems.append(f"名稱寫 {version.group()}，實際模型是 {profile['model']}")
-    effort = re.search(r"\b(low|medium|high|xhigh|max)\b", name)
-    actual = profile.get("thinkingOptionId")
-    if effort and actual and effort.group() != actual:
-        problems.append(f"名稱寫 {effort.group()}，實際強度是 {actual}")
-    return problems
-
-
 def run_args(profile: dict) -> list[str]:
     args = ["--provider", profile["provider"], "--model", profile["model"]]
     if profile.get("thinkingOptionId"):
@@ -47,19 +28,6 @@ def run_args(profile: dict) -> list[str]:
     if profile.get("modeId"):
         args += ["--mode", profile["modeId"]]
     return args
-
-
-def describe(profile: dict) -> dict:
-    return {
-        "id": profile["id"],
-        "name": profile.get("name", ""),
-        "provider": profile["provider"],
-        "model": profile["model"],
-        "thinking": profile.get("thinkingOptionId"),
-        "notes": profile.get("notes"),
-        "mismatch": name_mismatch(profile),
-        "runArgs": run_args(profile),
-    }
 
 
 def main() -> int:
@@ -72,15 +40,16 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    profiles = [describe(p) for p in load_profiles(args.config)]
+    profiles = load_profiles(args.config)
     if args.profile:
-        matches = [p for p in profiles if args.profile in (p["id"], p["name"])]
+        matches = [p for p in profiles if args.profile in (p["id"], p.get("name"))]
         if len(matches) != 1:
             print(f"找到 {len(matches)} 個符合「{args.profile}」的 profile", file=sys.stderr)
             return 2
-        print(json.dumps(matches[0], ensure_ascii=False, indent=2))
+        print(json.dumps({"name": matches[0].get("name", ""), "runArgs": run_args(matches[0])}, ensure_ascii=False, indent=2))
         return 0
-    print(json.dumps(profiles, ensure_ascii=False, indent=2))
+    listing = [{"id": p["id"], "name": p.get("name", ""), "notes": p.get("notes")} for p in profiles]
+    print(json.dumps(listing, ensure_ascii=False, indent=2))
     return 0
 
 
