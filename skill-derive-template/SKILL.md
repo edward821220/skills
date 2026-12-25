@@ -1,6 +1,7 @@
 ---
 name: skill-derive-template
-description: 給訂一個已經撰寫好 SOP 的 SKILL，使用者想要針對某個步驟，去展開該步驟需要讀取的樣板，那此時就必須呼叫此 skill。
+description: 替需要固定格式產物的 SOP 步驟設計骨架與範例雙檔，交由 skill-form-template 產出 templates/ 並同步回掛讀取路徑。
+disable-model-invocation: true
 ---
 
 # SOP

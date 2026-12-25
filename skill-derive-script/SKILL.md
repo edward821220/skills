@@ -1,6 +1,7 @@
 ---
 name: skill-derive-script
-description: 給訂一個已經撰寫好 SOP 的 SKILL，使用者想要針對某個步驟，去展開該步驟需要委派的 Python script，那此時就必須呼叫此 Skill。
+description: 把 SOP 中可重複執行的自動化處理委派為單檔 Python 腳本，交由 skill-form-script 建置 scripts/ 並寫清 uv run 執行方式。
+disable-model-invocation: true
 ---
 
 # SOP

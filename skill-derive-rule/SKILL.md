@@ -1,6 +1,7 @@
 ---
 name: skill-derive-rule
-description: 給訂一個已經撰寫好 SOP 的 SKILL，使用者想要針對某個步驟，去展開該步驟需要遵守的規則，那此時就必須呼叫此 Skill。
+description: 從既有的 SOP 步驟抽離出按需載入的把關判準，交由 skill-form-rule 撰寫 rules/ 規則檔並回掛讀取時機。
+disable-model-invocation: true
 ---
 
 # SOP
