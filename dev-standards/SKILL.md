@@ -1,6 +1,6 @@
 ---
 name: dev-standards
-description: dev- 開頭的開發 skills 共用的結構、測試、完成、API 設計與文件標準，以及派工與審查規則。由這些 skills 與 clarify 按路徑讀取，不單獨啟動。
+description: dev- 開頭的開發 skills 共用的結構、測試、完成、API 設計、安全、資料遷移、查證官方文件、文件與 PR 說明標準，以及派工與審查規則。由這些 skills 與 clarify 按路徑讀取，不單獨啟動。
 disable-model-invocation: true
 ---
 
@@ -15,8 +15,12 @@ disable-model-invocation: true
 1. READ 決定模組分工、資料形狀、要刪的舊碼，或判斷某個改動能不能自己決定時，讀取 `rules/結構標準.md`。
 2. READ 要寫、改或審測試時，讀取 `rules/測試標準.md`。
 3. READ 設計、修改或審查 HTTP API、服務間呼叫、事件或對外函式庫介面時，讀取 `rules/API設計標準.md`。
-4. READ 撰寫、更新或檢查工程文件時，讀取 `rules/文件標準.md`。
-5. READ 準備宣告一個批次或整件工作完成時，讀取 `rules/完成標準.md`。
+4. READ 碰到登入與權限、外部輸入、機密、個資、金流、對外請求、模型輸出、刪除或覆寫檔案、新增套件時，讀取 `rules/安全標準.md`。
+5. READ 改資料庫結構、已儲存資料的格式，或停用還有人用的功能時，讀取 `rules/資料遷移標準.md`。
+6. READ 要用專案沒用過的框架功能或套件 API、升級版本，或依賴平台限制時，讀取 `rules/查證官方文件.md`。
+7. READ 撰寫、更新或檢查工程文件時，讀取 `rules/文件標準.md`。
+8. READ 準備宣告一個批次或整件工作完成時，讀取 `rules/完成標準.md`。
+9. READ 使用者要求開 PR 或寫 PR 說明時，讀取 `rules/PR說明標準.md`。
 
 ## Phase 2 -- 派工與獨立審查
 

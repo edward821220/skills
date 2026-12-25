@@ -1,6 +1,6 @@
 ---
 name: dev-docs
-description: 撰寫、更新工程文件，或檢查文件有沒有過期：README、架構說明、ADR、API 文件、操作手冊、AGENTS.md。使用者說「寫文件」「更新 README」「補 ADR」「文件還對嗎」「檢查過期文件」，或指定 /dev-docs 時使用。只潤飾語氣用 speak-human-tw。
+description: 撰寫、更新工程文件，或檢查文件有沒有過期：README、架構說明、ADR、API 文件、操作手冊、AGENTS.md，也負責寫 PR 說明。使用者說「寫文件」「更新 README」「補 ADR」「寫 PR 說明」「開 PR」「文件還對嗎」「檢查過期文件」，或指定 /dev-docs 時使用。只潤飾語氣用 speak-human-tw。
 ---
 
 # Dev Docs
@@ -12,7 +12,8 @@ description: 撰寫、更新工程文件，或檢查文件有沒有過期：READ
 ## Phase 1 -- 弄清楚要做什麼
 
 1. READ 判斷是撰寫、更新還是檢查過期，確認範圍；讀專案規範，搜尋同主題的現有文件，記下它們的位置、格式與語言。
-2. READ 讀取 `../dev-standards/rules/文件標準.md`，確認讀者與用途。看不出讀者是誰時才問使用者。
+2. WRITE 要寫的是 PR 說明時，讀取 `../dev-standards/rules/PR說明標準.md` 並依它完成後結束，不走後面的步驟。
+3. READ 其他文件讀取 `../dev-standards/rules/文件標準.md`，確認讀者與用途。看不出讀者是誰時才問使用者。
 
 ## Phase 2 -- 蒐集事實
 

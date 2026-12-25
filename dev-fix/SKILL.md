@@ -11,8 +11,8 @@ description: 嚴謹地查出並修好 bug：先做出會重現問題的指令，
 
 ## Phase 1 -- 做出會重現問題的指令
 
-1. READ 整理使用者看到的現象、預期結果、發生條件與最近的改動；讀專案規範，記下 `git status` 與起點 commit。
-2. READ 讀取 `rules/重現與查因.md`。
+1. READ 整理使用者看到的現象、預期結果、發生條件與最近的改動；讀專案規範與專案裡 `verify-` 開頭的驗證手冊，記下 `git status` 與起點 commit。
+2. READ 讀取 `rules/重現與查因.md`；問題是變慢、卡頓或吃資源時，再讀取 `rules/效能問題.md`。
 3. DELEGATE 做出一個會因為這個 bug 而失敗的指令並實際跑過，再縮到最小案例。做不出來就停止，列出試過的方法與需要使用者提供的東西，不往下猜。
 
 ## Phase 2 -- 找到根因
@@ -23,7 +23,7 @@ description: 嚴謹地查出並修好 bug：先做出會重現問題的指令，
 
 ## Phase 3 -- 修正
 
-1. READ 讀取 `../dev-standards/rules/結構標準.md` 與 `../dev-standards/rules/測試標準.md`，決定修在哪一層；修正會改到 API 時再讀取 `../dev-standards/rules/API設計標準.md`；碰到自主界線就先問。
+1. READ 讀取 `../dev-standards/rules/結構標準.md` 與 `../dev-standards/rules/測試標準.md`，決定修在哪一層；再對照 `../dev-standards/SKILL.md` Phase 1，讀取這次碰得到的其他標準（API、安全、資料遷移、查證官方文件）；碰到自主界線就先問。
 2. WRITE 先把最小案例寫成會失敗的測試並確認失敗原因正確，再做證據支持的最小修正。找不到適合的測試位置時，記錄原因並改用重現指令驗證。
 3. DELEGATE 搜尋同樣的錯誤是否出現在別處；範圍內的一起修，範圍外的列入回報。
 
@@ -31,4 +31,4 @@ description: 嚴謹地查出並修好 bug：先做出會重現問題的指令，
 
 1. READ 讀取 `../dev-standards/rules/完成標準.md`，重跑原本的重現指令、新測試與完整測試，移除所有除錯碼與暫時檔。
 2. DELEGATE 修正跨模組，或碰到資料、權限、金流、公開 API 時，讀取 `../dev-standards/rules/派工與審查規則.md`，執行 `uv run <本 skill 目錄>/../dev-standards/scripts/list_paseo_profiles.py` 讓使用者選審查模型，再依 `../dev-standards/templates/審查任務單.md` 與 `../dev-standards/templates/審查任務單.example.md` 派獨立審查，並依規則查證意見。
-3. WRITE 提交 commit，訊息寫明根因；依已載入的完成標準回報：壞在哪、為什麼、怎麼修、修正前後的執行結果、同類問題與未驗證項目。push 與開 PR 等使用者開口。
+3. WRITE 提交 commit，訊息寫明根因；依已載入的完成標準回報：壞在哪、為什麼、怎麼修、修正前後的執行結果、同類問題與未驗證項目。push 與開 PR 等使用者開口；要開 PR 時讀取 `../dev-standards/rules/PR說明標準.md`。

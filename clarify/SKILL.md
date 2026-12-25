@@ -1,6 +1,6 @@
 ---
 name: clarify
-description: 用反覆訪談跟使用者達成共識，避免 AI 以腦補方式補完需求。使用者不確定怎麼做、想確認自己的做法有沒有想清楚，或要反覆討論找出 spec 的問題並優化時使用；使用者說「訪談我」「問我」「grill me」「幫我想清楚」「挑戰這個做法」「檢查這份 spec」，或指定 /clarify 時也使用。其他 skill 遇到需求缺漏、矛盾或未拍板的決策時，也可呼叫它做簡短澄清，並指定優先提問面向與是否詳記問答紀錄。
+description: 用反覆訪談跟使用者達成共識，避免 AI 以腦補方式補完需求。使用者不確定怎麼做、想確認自己的做法有沒有想清楚，或要反覆討論找出 spec 的問題並優化時使用；使用者說「訪談我」「問我」「grill me」「幫我想清楚」「挑戰這個做法」「檢查這份 spec」，要把問題整理成問卷給別人填，或指定 /clarify 時也使用。其他 skill 遇到需求缺漏、矛盾或未拍板的決策時，也可呼叫它做簡短澄清，並指定優先提問面向與是否詳記問答紀錄。
 ---
 
 # Clarify
@@ -12,14 +12,15 @@ description: 用反覆訪談跟使用者達成共識，避免 AI 以腦補方式
 ## Phase 1 -- 判斷模式並收斂缺口
 
 1. READ 讀取使用者需求、呼叫者 skill 指示、當前上下文與既有產物。由其他 skill 在流程中呼叫，就用簡短澄清；使用者直接發起，就用深度訪談。
-2. READ 讀取 `rules/盤點高影響需求缺口與提問排序判準.md`；深度訪談再讀取 `rules/三種情境的深度訪談判準.md`，並判斷屬於哪一種情境；要檢查的 spec 或做法包含 API 時，再讀取 `../dev-standards/rules/API設計標準.md`。
+2. READ 讀取 `rules/盤點高影響需求缺口與提問排序判準.md`；深度訪談再讀取 `rules/三種情境的深度訪談判準.md`，並判斷屬於哪一種情境；要檢查的 spec 或做法包含 API 時，再讀取 `../dev-standards/rules/API設計標準.md`；碰到權限、個資、金流時讀取 `../dev-standards/rules/安全標準.md`；會改變已儲存的資料時讀取 `../dev-standards/rules/資料遷移標準.md`。
 3. DELEGATE 能從程式碼、文件、對話紀錄或網路查到的事實先自己查完，不拿來問使用者。
 4. THINK 依已載入規則盤點缺漏、矛盾、模糊與未拍板的決策，選出這一輪要問的題目。深度訪談的第一則訊息要先用一句話說明目前的理解、把握程度與還缺什麼。
 
 ## Phase 2 -- 提問
 
 1. WRITE 讀取 `rules/Context與選項題撰寫判準.md` 後輸出本輪問題。環境支援 Paseo inline UI 時，依同樣的內容用卡片與按鈕呈現；不支援時，讀取 `templates/clarify-question-round.md` 與 `templates/clarify-question-round.example.md`，依骨架輸出 Markdown。
-2. READ 未收到回答前停止，不自行假設答案。
+2. WRITE 答案在別人手上，或使用者要求做問卷時，讀取 `rules/轉成問卷的判準.md`，再依 `templates/questionnaire.md` 的骨架並參考 `templates/questionnaire.example.md` 寫出問卷。使用者只要問卷時，交付後結束。
+3. READ 未收到回答前停止，不自行假設答案。
 
 ## Phase 3 -- 依回答續問或收斂
 

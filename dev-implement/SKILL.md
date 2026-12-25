@@ -12,13 +12,13 @@ OpenSpec change 的實作入口。這裡只負責流程；標準都在 `../dev-s
 ## Phase 1 -- 確認可以開工
 
 1. READ 執行 `openspec list --json` 確認專案有 OpenSpec 與要做的 change；有多個且無法判斷時請使用者選。沒有 change 就停止，說明這個入口只接 spec，並建議 `openspec-propose`、`dev-fix` 或 `dev-refactor`。
-2. READ 執行 `openspec instructions apply --change "<name>" --json`，讀完 `contextFiles` 的每個檔案、專案的 `AGENTS.md` 與 `context`。使用者指定 store 時，每個 openspec 指令都帶上 `--store <id>`。
+2. READ 執行 `openspec instructions apply --change "<name>" --json`，讀完 `contextFiles` 的每個檔案、專案的 `AGENTS.md`、`context` 與專案裡 `verify-` 開頭的驗證手冊。使用者指定 store 時，每個 openspec 指令都帶上 `--store <id>`。
 3. THINK 依回傳狀態決定下一步：`blocked` 或有 `lifecycleError` 就停止並說明怎麼修；`all_done` 就跳到 Phase 4 審查現有成果；其餘繼續。
 4. READ 檢查 `git status` 與目前分支，記下起點 commit；用專案自己的指令跑一次測試與建置，記下原本就失敗的項目。有不屬於這次工作的未提交改動時，先問使用者怎麼處理。
 
 ## Phase 2 -- 定結構，並取得一次確認
 
-1. READ 讀取 `../dev-standards/rules/結構標準.md`，追過這次會碰到的模組、呼叫端與資料流；會新增或修改 API 時，再讀取 `../dev-standards/rules/API設計標準.md`。
+1. READ 讀取 `../dev-standards/rules/結構標準.md`，追過這次會碰到的模組、呼叫端與資料流；再對照 `../dev-standards/SKILL.md` Phase 1，讀取這次碰得到的其他標準（API、安全、資料遷移、查證官方文件）。
 2. THINK 決定資料形狀、模組分工、要刪的舊碼與批次。每批都能獨立驗證，風險最高、最不確定的先做。spec 有矛盾、漏洞，或跟程式碼現況衝突時，列成待決定事項。
 3. WRITE 依 `templates/結構設計.md` 的骨架並參考 `templates/結構設計.example.md`，寫到 `/tmp/dev-<change>/structure.md`。
 4. READ 讀取 `../dev-standards/rules/派工與審查規則.md`，並執行 `uv run <本 skill 目錄>/../dev-standards/scripts/list_paseo_profiles.py` 取得模型選項。
@@ -43,4 +43,4 @@ OpenSpec change 的實作入口。這裡只負責流程；標準都在 `../dev-s
 
 1. DELEGATE 用專案指令重跑完整的測試、檢查與建置；若有 `lifecycle.completed` 且任務全部完成，依 `lifecycle.handling` 執行一次。
 2. WRITE 依已載入的完成標準回報：需求對照表與證據、未驗證項目、自行決定的重構、沒採納的審查意見，以及要使用者處理的事。
-3. WRITE 停掉自己啟動的服務，封存自己派出的 agent，保留 `/tmp/dev-<change>/` 的證據。push、開 PR、archive 都等使用者開口。
+3. WRITE 停掉自己啟動的服務，封存自己派出的 agent，保留 `/tmp/dev-<change>/` 的證據。push、開 PR、archive 都等使用者開口；要開 PR 時讀取 `../dev-standards/rules/PR說明標準.md`。
