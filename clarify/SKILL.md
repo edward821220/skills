@@ -1,26 +1,33 @@
 ---
 name: clarify
-description: 當需求存在缺漏、矛盾、模糊或尚未拍板的決策時，先整理可理解的上下文、精煉問題與可比較的選項，直接訪談使用者，避免 AI 以腦補方式補完需求。可作為其他 skills 的下游 skill，由呼叫者指定優先提問面向與是否詳記問答紀錄。 Use when the user invokes /clarify, asks the AI to interview for missing requirements, or when another skill needs to resolve incomplete, ambiguous, or conflicting requirements before proceeding.
+description: 用反覆訪談跟使用者達成共識，避免 AI 以腦補方式補完需求。使用者不確定怎麼做、想確認自己的做法有沒有想清楚，或要反覆討論找出 spec 的問題並優化時使用；使用者說「訪談我」「問我」「grill me」「幫我想清楚」「挑戰這個做法」「檢查這份 spec」，或指定 /clarify 時也使用。其他 skill 遇到需求缺漏、矛盾或未拍板的決策時，也可呼叫它做簡短澄清，並指定優先提問面向與是否詳記問答紀錄。
 ---
 
 # Clarify
 
-當需求仍有細節不足、定義模糊或多種合理解讀時，先補足決策所需的上下文，再用好懂且可比較的選項向使用者提問，讓使用者拍板，而不是由 AI 自行補完。
+有兩種模式：**簡短澄清**由其他 skill 呼叫，快速補齊缺口後交還；**深度訪談**由使用者直接發起，談到雙方有共識為止。決策永遠由使用者拍板，查得到的事實由 AI 自己查。
 
 # SOP
 
-## Phase 1 -- 收斂本輪訪談缺口
+## Phase 1 -- 判斷模式並收斂缺口
 
-1. READ 讀取使用者需求、呼叫者 skill 指示、當前上下文與既有產物，確認本次要澄清的主題、決策邊界、指定提問面向，以及是否需要詳記問答紀錄。
-2. THINK 先讀取 `rules/盤點高影響需求缺口與提問排序判準.md`，再依其要求盤點需求中的缺漏、矛盾、模糊與未拍板決策，優先收斂影響範圍最大的 1 至 3 題作為本輪提問，並確保整個 clarify session 累計不超過 5 題。
+1. READ 讀取使用者需求、呼叫者 skill 指示、當前上下文與既有產物。由其他 skill 在流程中呼叫，就用簡短澄清；使用者直接發起，就用深度訪談。
+2. READ 讀取 `rules/盤點高影響需求缺口與提問排序判準.md`；深度訪談再讀取 `rules/三種情境的深度訪談判準.md`，並判斷屬於哪一種情境。
+3. DELEGATE 能從程式碼、文件、對話紀錄或網路查到的事實先自己查完，不拿來問使用者。
+4. THINK 依已載入規則盤點缺漏、矛盾、模糊與未拍板的決策，選出這一輪要問的題目。深度訪談的第一則訊息要先用一句話說明目前的理解、把握程度與還缺什麼。
 
-## Phase 2 -- 產出本輪 clarify 問題
+## Phase 2 -- 提問
 
-1. WRITE 先讀取 `rules/Context與選項題撰寫判準.md`、`templates/clarify-question-round.md` 與 `templates/clarify-question-round.example.md`，再依骨架與範例直接在對話中輸出本輪問題：每題都要先提供足以協助使用者判斷的 `Context`，再提出一句清楚的 `總結之提問`，最後用 Markdown 表格列出單選或多選 `Options`、標示一個推薦選項與推薦原因，並固定提供 `Others` 讓使用者補充；不得使用 Ask Tool。
-2. WRITE 明確請使用者依題號回答選項編號，必要時在 `Others` 補充說明；未收到回答前停止，不自行假設答案。
+1. WRITE 讀取 `rules/Context與選項題撰寫判準.md` 後輸出本輪問題。環境支援 Paseo inline UI 時，依同樣的內容用卡片與按鈕呈現；不支援時，讀取 `templates/clarify-question-round.md` 與 `templates/clarify-question-round.example.md`，依骨架輸出 Markdown。
+2. READ 未收到回答前停止，不自行假設答案。
 
-## Phase 3 -- 依回答決定續問、收斂或記錄
+## Phase 3 -- 依回答續問或收斂
 
-1. READ 讀取使用者對本輪問題的回答，整理已拍板決策、仍未解決缺口與新浮現的限制，判斷是否已足以讓呼叫者 skill 繼續。
-2. WRITE 若呼叫者 skill 要求詳記問答紀錄，先讀取 `templates/clarify-log.md` 與 `templates/clarify-log.example.md`，再依骨架更新本次 clarify session 的問答紀錄。
-3. THINK 若仍有高影響缺口且累計題數尚未達 5 題，回到 Phase 1 準備下一輪提問；若資訊已足夠，則輸出已確認決策、使用者補充與剩餘風險，交還呼叫者 skill 繼續後續流程。
+1. THINK 整理已拍板的決策、新浮現的限制，以及因為這次回答而改變的問題；回答與先前的決定或程式碼現況矛盾時，下一輪先問清楚。
+2. THINK 依已載入規則判斷要不要繼續：需要就回到 Phase 1 的第 3 步；達到停止條件就往下。
+
+## Phase 4 -- 交付共識
+
+1. WRITE 簡短澄清：輸出已確認的決策、使用者補充與剩餘風險，交還呼叫者 skill 繼續。呼叫者要求詳記問答紀錄時，讀取 `templates/clarify-log.md` 與 `templates/clarify-log.example.md` 更新紀錄。
+2. WRITE 深度訪談：依已載入規則重述共識，請使用者明確確認；有修正就改完再確認一次。
+3. WRITE 深度訪談確認後：談的是 spec 就把結論改進 spec，OpenSpec change 使用 `openspec-update-change`；其他情況不另外存檔，使用者要求記錄時才寫。接著說明可行的下一步並停止，不自行開始實作。
