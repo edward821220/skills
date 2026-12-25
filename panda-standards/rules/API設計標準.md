@@ -97,7 +97,7 @@ POST /api/submissions：送出作答
 
 ## Good Example
 
-- 這個例子是好的，因為由唯一限制決定誰先，重試拿到同一份結果。
+- 這個例子是好的，因為由唯一鍵限制決定誰先，重試拿到同一份結果。
 
 ```ts
 const claimed = await db.insertIfAbsent({ key: `charge:${orderId}`, state: "in_progress", requestHash });
