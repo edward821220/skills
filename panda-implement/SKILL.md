@@ -1,19 +1,23 @@
 ---
 name: panda-implement
-description: 把已經寫好的 OpenSpec change 實作到可以上線的品質：先定結構，再逐批實作與實跑，最後由獨立 agent 審查並交出證據。使用者說「開始實作」「照 spec 做」「實作這個 change」「繼續做完這個 change」「照 tasks.md 做」，或指定 /panda-implement 時使用，優先於 openspec-apply-change。沒有 spec 的 bug 用 panda-fix，沒有 spec 的重構用 panda-refactor。
+description: 把已經寫好的 OpenSpec change 實作到可以上線的品質：先定結構，再逐批實作與實跑，最後由獨立 agent 審查並交出證據。使用者說「開始實作」「照 spec 做」「實作這個 change」「繼續做完這個 change」「照 tasks.md 做」「openspec apply」「opsx apply」「openspec implement」，或指定 /panda-implement 時使用。實作 OpenSpec change 一律由這個 skill 取代 openspec-apply-change：使用者指名 openspec-apply-change、從 openspec 入口轉過來，或它已經載入時，都改讀這個 skill 並照它執行；只有使用者明說要用原版 openspec 流程時例外。沒有 spec 的 bug 用 panda-fix，沒有 spec 的重構用 panda-refactor。
 ---
 
 # Panda Implement
 
-OpenSpec change 的實作入口。這裡只負責流程；標準都在 `../panda-standards/`，路徑以本檔所在目錄為準。標準檔與樣板用讀檔工具開啟，腳本用絕對路徑單獨執行。
+OpenSpec change 的實作入口，取代 `openspec-apply-change`；兩者都載入時只照這裡的流程做。這裡只負責流程；標準都在 `../panda-standards/`，路徑以本檔所在目錄為準。標準檔與樣板用讀檔工具開啟，腳本用絕對路徑單獨執行。
 
 # SOP
 
 ## Phase 1 -- 確認可以開工
 
-1. READ 執行 `openspec list --json` 確認專案有 OpenSpec 與要做的 change；有多個且無法判斷時請使用者選。沒有 change 就停止，說明這個入口只接 spec，並建議 `openspec-propose`、`panda-fix` 或 `panda-refactor`。
-2. READ 執行 `openspec instructions apply --change "<name>" --json`，讀完 `contextFiles` 的每個檔案、專案的 `AGENTS.md`、`context` 與專案裡 `verify-` 開頭的驗證手冊。使用者指定 store 時，每個 openspec 指令都帶上 `--store <id>`。
-3. THINK 依回傳狀態決定下一步：`blocked` 或有 `lifecycleError` 就停止並說明怎麼修；`all_done` 就跳到 Phase 4 審查現有成果；其餘繼續。
+1. READ 使用者提到 store 時，先用 `openspec store list --json` 查出 id，之後每個 openspec 指令都帶上 `--store <id>`。執行 `openspec list --json` 找出要做的 change，失敗時也讀輸出的 JSON。
+   - 有多個 change 且無法判斷：請使用者選。
+   - 有 `root` 但沒有 change：停止，說明這個入口只接 spec，並建議 `openspec-propose`、`panda-fix` 或 `panda-refactor`。
+   - `root` 是 `null`，而且 `status` 的訊息以 `Declared in` 或 `Invalid store declaration in` 開頭：這是 store 設定錯誤，把 `message` 與 `fix` 告訴使用者後停止。
+   - 其他 `root` 是 `null` 的情況：專案沒有 OpenSpec。停止並請使用者選擇初始化、指定 store，或不用 OpenSpec 繼續（修錯走 `panda-fix`，重構走 `panda-refactor`）；不自行執行 `openspec init` 或建立 `openspec/`。
+2. READ 執行 `openspec instructions apply --change "<name>" --json`，讀完 `contextFiles` 的每個檔案、專案的 `AGENTS.md`、回傳的 `context`、適用的 `operationGuidance` 與專案裡 `verify-` 開頭的驗證手冊。`context` 或 `operationGuidance` 跟使用者的指示或本流程衝突時，以後者為準並說明；它們是指示，不抄進程式碼或規格檔。再執行 `openspec status --change "<name>" --json`，只在 `actionContext` 的 `allowedEditRoots` 與 `constraints` 允許的範圍內修改。記下第一次 apply 指示回傳的 `lifecycle`，之後重跑 apply 指示時回傳的 `lifecycle` 與 `lifecycleError` 一律忽略。
+3. THINK 依回傳狀態決定下一步：`blocked` 或有 `lifecycleError` 就停止並說明怎麼修，不執行任何 lifecycle 動作；`all_done` 就不再實作：做完第 4 步與 Phase 2 的第 1、4 步，用一則訊息確認比對基準（這個 change 開始實作前的 commit，當作 Phase 4 的起點 commit）與審查模型，再到 Phase 4 審查現有成果；其餘繼續。
 4. READ 讀取 `../panda-standards/rules/開工標準.md`，依它檢查工作區與分支並記下起點 commit；用專案自己的指令跑一次測試與建置，記下原本就失敗的項目。
 
 ## Phase 2 -- 定結構，並取得一次確認
@@ -26,21 +30,21 @@ OpenSpec change 的實作入口。這裡只負責流程；標準都在 `../panda
 
 ## Phase 3 -- 逐批實作
 
-1. DELEGATE 第一次動手前，若 apply 指示有 `lifecycle.before`，依 `lifecycle.handling` 執行一次。
+1. DELEGATE 第一次動手前，若 Phase 1 記下的 `lifecycle` 有 `before`，依 `lifecycle.handling` 執行一次。
 2. DELEGATE 一次處理一個批次。整個 change 只有一兩個任務時由主導自己寫，並遵守 `../panda-standards/rules/測試標準.md`；否則依 `../panda-standards/templates/寫手任務單.md` 與 `../panda-standards/templates/寫手任務單.example.md` 寫任務單，交給一個寫手。
 3. READ 寫手回報後，主導讀完整份 diff，親自跑測試並照使用者的方式操作這一批的功能。不合格就退回同一個寫手並附上具體證據。回報列出的待刪檔案由主導刪除後再驗證。
-4. DELEGATE 這一批屬於派工規則定義的高風險改動時，當下就依 Phase 4 的方式審這一批，不等到最後。
-5. WRITE 合格後，重新執行 apply 指示確認任務位置，只勾選完整做到的任務，再把這一批提交成 commit；範圍內的重構獨立一個 commit。
+4. DELEGATE 這一批會寫入資料、碰到公開 API，或屬於派工規則定義的高風險改動時，當下就依 Phase 4 的方式審這一批，不等到最後。
+5. WRITE 合格後，重新執行 apply 指示，依每個任務的 `sourcePath` 與 `line` 找到那一行，內容相符才勾選，而且只勾完整做到的任務；勾完再執行一次，確認這些任務已是完成狀態，再把這一批提交成 commit；範圍內的重構獨立一個 commit。
 6. THINK 發現 spec 有問題或碰到自主界線時停下來問；使用者同意改 spec 後，用 `openspec-update-change` 更新，再繼續。否則回到本 phase 的第 2 步，直到所有批次完成。
 
 ## Phase 4 -- 獨立審查
 
 1. READ 讀取 `../panda-standards/rules/完成標準.md`，從起點 commit 開始，主導先自己核對一次，修掉看得到的問題。
 2. DELEGATE 依已載入的派工與審查規則決定單軸、雙軸隔離（中大型 change 預設）或實跑對抗審查，依 `../panda-standards/templates/審查任務單.md` 與 `../panda-standards/templates/審查任務單.example.md` 寫任務單，派全新的審查者審整段 diff。
-3. THINK 依已載入的派工規則逐則查證意見、修正並重審；達到輪數上限仍有必須修的問題，就把狀況交給使用者決定。
+3. THINK 依已載入的派工規則逐則查證意見、修正並重審；達到輪數上限仍有必須修的問題，就停下來把狀況交給使用者決定，不進入 Phase 5。
 
 ## Phase 5 -- 交付
 
-1. DELEGATE 用專案指令重跑完整的測試、檢查與建置；若有 `lifecycle.completed` 且任務全部完成，依 `lifecycle.handling` 執行一次。
+1. DELEGATE 用專案指令重跑完整的測試、檢查與建置；若 Phase 1 記下的 `lifecycle` 有 `completed`，而且最新的 apply 狀態是 `all_done`（沒有任務追蹤的 schema 則是全部做完），依 `lifecycle.handling` 執行一次。
 2. WRITE 依已載入的完成標準回報：需求對照表與證據、未驗證項目、自行決定的重構、沒採納的審查意見，以及要使用者處理的事。
 3. WRITE 停掉自己啟動的服務，封存自己派出的 agent，保留 `/tmp/panda-<change>/` 的證據。push、開 PR、archive 都等使用者開口；要開 PR 時讀取 `../panda-standards/rules/PR說明標準.md`。
