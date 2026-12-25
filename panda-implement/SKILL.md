@@ -36,7 +36,7 @@ OpenSpec change 的實作入口。這裡只負責流程；標準都在 `../panda
 ## Phase 4 -- 獨立審查
 
 1. READ 讀取 `../panda-standards/rules/完成標準.md`，從起點 commit 開始，主導先自己核對一次，修掉看得到的問題。
-2. DELEGATE 依 `../panda-standards/templates/審查任務單.md` 與 `../panda-standards/templates/審查任務單.example.md` 寫任務單，派全新的審查者審整段 diff。
+2. DELEGATE 依已載入的派工與審查規則決定單軸、雙軸隔離（中大型 change 預設）或實跑對抗審查，依 `../panda-standards/templates/審查任務單.md` 與 `../panda-standards/templates/審查任務單.example.md` 寫任務單，派全新的審查者審整段 diff。
 3. THINK 依已載入的派工規則逐則查證意見、修正並重審；達到輪數上限仍有必須修的問題，就把狀況交給使用者決定。
 
 ## Phase 5 -- 交付

@@ -24,7 +24,7 @@ disable-model-invocation: true
 
 ## Phase 2 -- 派工與獨立審查
 
-1. READ 需要派寫手或審查者時，讀取 `rules/派工與審查規則.md`。
+1. READ 需要派寫手、審查者、掃描或研究代理時，讀取 `rules/派工與審查規則.md`，並在任務單第一行要求子代理先讀 `rules/子代理通用準則.md`。
 2. DELEGATE 需要讓使用者選模型時，執行 `uv run <panda-standards 目錄>/scripts/list_paseo_profiles.py` 取得 Paseo profiles；使用者選定後，加上 `--profile <id>` 重跑，取得派工要用的參數。
 3. WRITE 派寫手前，依 `templates/寫手任務單.md` 的骨架並參考 `templates/寫手任務單.example.md` 寫出任務單。
 4. WRITE 派審查者前，依 `templates/審查任務單.md` 的骨架並參考 `templates/審查任務單.example.md` 寫出任務單。
