@@ -1,11 +1,11 @@
 ---
 name: panda-implement
-description: 把已經寫好的 OpenSpec change 實作到可以上線的品質：先定結構，再逐批實作與實跑，最後由獨立 agent 審查並交出證據。使用者說「開始實作」「照 spec 做」「實作這個 change」「繼續做完這個 change」「照 tasks.md 做」「openspec apply」「opsx apply」「openspec implement」，或指定 /panda-implement 時使用。實作 OpenSpec change 一律由這個 skill 取代 openspec-apply-change：使用者指名 openspec-apply-change、從 openspec 入口轉過來，或它已經載入時，都改讀這個 skill 並照它執行；只有使用者明說要用原版 openspec 流程時例外。沒有 spec 的 bug 用 panda-fix，沒有 spec 的重構用 panda-refactor。
+description: 把已經寫好的 OpenSpec change 實作到可以上線的品質：先定結構，再逐批實作與實跑，最後由獨立 agent 審查並交出證據。使用者說「開始實作」「照 spec 做」「實作這個 change」「繼續做完這個 change」「照 tasks.md 做」「openspec apply」「opsx apply」「openspec implement」，或指定 /panda-implement 時使用。openspec-apply-change 只負責照 spec 執行任務，沒有工程規範；它被呼叫或已經載入時，動手前也要讀這個 skill，兩份一起遵守。只有使用者明說只用原版 openspec 流程時例外。沒有 spec 的 bug 用 panda-fix，沒有 spec 的重構用 panda-refactor。
 ---
 
 # Panda Implement
 
-OpenSpec change 的實作入口，取代 `openspec-apply-change`；兩者都載入時只照這裡的流程做。這裡只負責流程；標準都在 `../panda-standards/`，路徑以本檔所在目錄為準。標準檔與樣板用讀檔工具開啟，腳本用絕對路徑單獨執行。
+OpenSpec change 的實作入口，替實作加上工程規範。跟 `openspec-apply-change` 一起載入時，兩份都要遵守：openspec 指令、狀態判讀、任務勾選與 lifecycle 依它；確認停點、結構、批次、測試、實跑、審查與交付依這裡，相同的步驟只做一次。兩邊要求不同時採較嚴格的，例如它說可以開始實作，仍要先完成這裡 Phase 2 的確認；任務全部勾完，也要通過 Phase 4 審查才算完成並執行 `lifecycle.completed`。只載入這份時，照下面的步驟就完整。這裡只負責流程；標準都在 `../panda-standards/`，路徑以本檔所在目錄為準。標準檔與樣板用讀檔工具開啟，腳本用絕對路徑單獨執行。
 
 # SOP
 
