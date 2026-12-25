@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Panda Standards
 
-開發 skills 共用的單一溯源。標準只寫在這裡，其他 skill 只引用，不重述。
+開發 skills 共用的唯一來源。標準只寫在這裡，其他 skill 只引用，不重述。
 
 # SOP
 
