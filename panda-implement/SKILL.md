@@ -1,11 +1,11 @@
 ---
 name: panda-implement
-description: 把已經寫好的 OpenSpec change 實作到可以上線的品質：先定結構，再逐批實作與實跑，最後由獨立 agent 審查並交出證據。使用者說「開始實作」「照 spec 做」「實作這個 change」，或指定 /panda-implement 時使用。沒有 spec 的 bug 用 panda-fix，沒有 spec 的重構用 panda-refactor。
+description: 把已經寫好的 OpenSpec change 實作到可以上線的品質：先定結構，再逐批實作與實跑，最後由獨立 agent 審查並交出證據。使用者說「開始實作」「照 spec 做」「實作這個 change」「繼續做完這個 change」「照 tasks.md 做」，或指定 /panda-implement 時使用，優先於 openspec-apply-change。沒有 spec 的 bug 用 panda-fix，沒有 spec 的重構用 panda-refactor。
 ---
 
 # Panda Implement
 
-OpenSpec change 的實作入口。這裡只負責流程；標準都在 `../panda-standards/`，路徑以本檔所在目錄為準。標準檔與樣板用讀檔工具開啟，腳本用絕對路徑單獨執行；不要用 shell 切換到 skills 目錄，會觸發權限確認。
+OpenSpec change 的實作入口。這裡只負責流程；標準都在 `../panda-standards/`，路徑以本檔所在目錄為準。標準檔與樣板用讀檔工具開啟，腳本用絕對路徑單獨執行。
 
 # SOP
 
@@ -14,7 +14,7 @@ OpenSpec change 的實作入口。這裡只負責流程；標準都在 `../panda
 1. READ 執行 `openspec list --json` 確認專案有 OpenSpec 與要做的 change；有多個且無法判斷時請使用者選。沒有 change 就停止，說明這個入口只接 spec，並建議 `openspec-propose`、`panda-fix` 或 `panda-refactor`。
 2. READ 執行 `openspec instructions apply --change "<name>" --json`，讀完 `contextFiles` 的每個檔案、專案的 `AGENTS.md`、`context` 與專案裡 `verify-` 開頭的驗證手冊。使用者指定 store 時，每個 openspec 指令都帶上 `--store <id>`。
 3. THINK 依回傳狀態決定下一步：`blocked` 或有 `lifecycleError` 就停止並說明怎麼修；`all_done` 就跳到 Phase 4 審查現有成果；其餘繼續。
-4. READ 檢查 `git status` 與目前分支，記下起點 commit；用專案自己的指令跑一次測試與建置，記下原本就失敗的項目。有不屬於這次工作的未提交改動時，先問使用者怎麼處理。
+4. READ 讀取 `../panda-standards/rules/開工標準.md`，依它檢查工作區與分支並記下起點 commit；用專案自己的指令跑一次測試與建置，記下原本就失敗的項目。
 
 ## Phase 2 -- 定結構，並取得一次確認
 
@@ -29,7 +29,7 @@ OpenSpec change 的實作入口。這裡只負責流程；標準都在 `../panda
 1. DELEGATE 第一次動手前，若 apply 指示有 `lifecycle.before`，依 `lifecycle.handling` 執行一次。
 2. DELEGATE 一次處理一個批次。整個 change 只有一兩個任務時由主導自己寫，並遵守 `../panda-standards/rules/測試標準.md`；否則依 `../panda-standards/templates/寫手任務單.md` 與 `../panda-standards/templates/寫手任務單.example.md` 寫任務單，交給一個寫手。
 3. READ 寫手回報後，主導讀完整份 diff，親自跑測試並照使用者的方式操作這一批的功能。不合格就退回同一個寫手並附上具體證據。回報列出的待刪檔案由主導刪除後再驗證。
-4. DELEGATE 這一批碰到資料寫入、權限、金流或公開 API 時，當下就依 Phase 4 的方式審這一批，不等到最後。
+4. DELEGATE 這一批屬於派工規則定義的高風險改動時，當下就依 Phase 4 的方式審這一批，不等到最後。
 5. WRITE 合格後，重新執行 apply 指示確認任務位置，只勾選完整做到的任務，再把這一批提交成 commit；範圍內的重構獨立一個 commit。
 6. THINK 發現 spec 有問題或碰到自主界線時停下來問；使用者同意改 spec 後，用 `openspec-update-change` 更新，再繼續。否則回到本 phase 的第 2 步，直到所有批次完成。
 

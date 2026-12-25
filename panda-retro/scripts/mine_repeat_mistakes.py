@@ -15,8 +15,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-FIX_RE = re.compile(r"^(?:fix|bugfix|hotfix|revert)(?:\([^)]*\))?[:\s]|(?<![A-Za-z0-9_-])(hotfix|revert)(?![A-Za-z0-9_-])|修[正復補]|回退|還原", re.I)
-REVERT_RE = re.compile(r"^revert\b|還原|回退", re.I)
+REVERT_SUBJECT = r"^(?:revert(?![A-Za-z0-9_-])|(?:(?:revert|chore|fix|hotfix)(?:\([^)]*\))?!?:\s*)?(?:回退|還原)(?=\s|[「『\"'`:：]|[0-9a-f]{7}|(?:上次|前次|先前)?的?(?:變更|改動|修改|調整|提交|commit)))"
+FIX_RE = re.compile(r"^(?:fix|bugfix|hotfix)(?:\([^)]*\))?!?[:\s]|(?<![A-Za-z0-9_-])hotfix(?![A-Za-z0-9_-])|修[正復補]|" + REVERT_SUBJECT, re.I)
+REVERT_RE = re.compile(REVERT_SUBJECT, re.I)
 SUPPRESSION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("ts-ignore", re.compile(r"@ts-(?:ignore|expect-error|nocheck)\b")),
     ("eslint-disable", re.compile(r"eslint-disable(?:-next-line|-line)?\b")),

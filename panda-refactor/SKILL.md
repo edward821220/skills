@@ -5,13 +5,13 @@ description: 在不改變對外行為的前提下改善程式碼結構：先固�
 
 # Panda Refactor
 
-結構改變，行為不變。標準在 `../panda-standards/`，路徑以本檔所在目錄為準。標準檔與樣板用讀檔工具開啟，腳本用絕對路徑單獨執行；不要用 shell 切換到 skills 目錄，會觸發權限確認。
+結構改變，行為不變。標準在 `../panda-standards/`，路徑以本檔所在目錄為準。標準檔與樣板用讀檔工具開啟，腳本用絕對路徑單獨執行。
 
 # SOP
 
 ## Phase 1 -- 固定現有行為
 
-1. READ 確認使用者想解決的痛點與範圍，讀專案規範與專案裡 `verify-` 開頭的驗證手冊，記下 `git status` 與起點 commit；追過目標模組的呼叫端、資料流，並用 git 紀錄了解它為什麼長這樣。
+1. READ 確認使用者想解決的痛點與範圍，讀專案規範與專案裡 `verify-` 開頭的驗證手冊；再讀取 `../panda-standards/rules/開工標準.md`，依它檢查工作區與分支並記下起點 commit。屬於微改動時照該規則直接改完並回報，不走後面的步驟；其餘追過目標模組的呼叫端、資料流，並用 git 紀錄了解它為什麼長這樣。
 2. READ 讀取 `rules/行為不變的驗證.md` 與 `../panda-standards/rules/測試標準.md`。
 3. DELEGATE 確認現有測試能抓到行為改變；不夠就先補上固定現有行為的檢查，在改結構前跑綠並提交。
 4. THINK 過程中發現 bug 或缺少的功能時另外記錄，不混進這次重構。
@@ -19,17 +19,17 @@ description: 在不改變對外行為的前提下改善程式碼結構：先固�
 ## Phase 2 -- 定目標結構
 
 1. READ 讀取 `../panda-standards/rules/結構標準.md`，再對照 `../panda-standards/SKILL.md` Phase 1，讀取這次碰得到的其他標準（API、安全、資料遷移、查證官方文件）；找出缺少的結構，並說明改完後哪些分支、層或狀態會消失。說不出會消失什麼，就告訴使用者不值得改並停止。
-2. WRITE 向使用者說明目標結構、要刪的東西、步驟與影響範圍。會改公開 API、資料結構，或超出使用者指定的範圍時，取得同意才繼續；其他情況說明後直接進行。
+2. WRITE 讀取 `../panda-standards/rules/派工與審查規則.md`，執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py`，用一則訊息向使用者說明目標結構、要刪的東西、步驟、影響範圍，並附上審查模型選單（只動單一檔案、不派審查時不附；要派寫手時一併問寫手模型）；依結構標準的自主界線判斷，必須先問的取得同意才繼續，其他情況說明後直接進行。
 
 ## Phase 3 -- 小步搬移
 
 1. WRITE 先刪掉死碼與只轉手的層，再搬到新結構。每一步都跑行為檢查並維持綠燈，各自提交；變紅就還原這一步。
 2. DELEGATE 更換內部 API 時，同一次改完所有呼叫端並刪除舊的；大量機械式修改寫成腳本執行。用搜尋確認程式碼、測試、設定、文件與字串都沒有殘留。
-3. DELEGATE 需要派寫手時，讀取 `../panda-standards/rules/派工與審查規則.md`，並依 `../panda-standards/templates/寫手任務單.md` 與 `../panda-standards/templates/寫手任務單.example.md` 交付。
+3. DELEGATE 需要派寫手時，依已載入的派工規則與 `../panda-standards/templates/寫手任務單.md` 與 `../panda-standards/templates/寫手任務單.example.md` 交付。
 
 ## Phase 4 -- 證明行為沒變並交付
 
 1. READ 讀取 `../panda-standards/rules/完成標準.md`，依已載入的驗證規則比對改動前後的行為，並實際操作一次受影響的功能。
-2. DELEGATE 讀取 `../panda-standards/rules/派工與審查規則.md`，執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py` 讓使用者選審查模型，再依 `../panda-standards/templates/審查任務單.md` 與 `../panda-standards/templates/審查任務單.example.md` 派獨立審查，並依規則查證意見。只動單一檔案的小重構可以省略，但要在回報中寫明。
+2. DELEGATE 用使用者選的審查模型（沒回覆就用建議的那個），依 `../panda-standards/templates/審查任務單.md` 與 `../panda-standards/templates/審查任務單.example.md` 派獨立審查，並依規則查證意見。只動單一檔案的小重構可以省略，但要在回報中寫明。
 3. THINK 確認改完真的比較好懂；沒有就還原，並說明原因。
 4. WRITE 依已載入的完成標準回報：消失了什麼、行為不變的證據、另外發現的問題與未驗證項目。push 與開 PR 等使用者開口；要開 PR 時讀取 `../panda-standards/rules/PR說明標準.md`。

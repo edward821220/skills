@@ -5,19 +5,19 @@ description: 嚴謹地查出並修好 bug：先做出會重現問題的指令，
 
 # Panda Fix
 
-沒有重現就不猜原因，沒有根因就不改 code。標準在 `../panda-standards/`，路徑以本檔所在目錄為準。標準檔與樣板用讀檔工具開啟，腳本用絕對路徑單獨執行；不要用 shell 切換到 skills 目錄，會觸發權限確認。
+沒有重現就不猜原因，沒有根因就不改 code。標準在 `../panda-standards/`，路徑以本檔所在目錄為準。標準檔與樣板用讀檔工具開啟，腳本用絕對路徑單獨執行。
 
 # SOP
 
 ## Phase 1 -- 做出會重現問題的指令
 
-1. READ 整理使用者看到的現象、預期結果、發生條件與最近的改動；讀專案規範與專案裡 `verify-` 開頭的驗證手冊，記下 `git status` 與起點 commit。
+1. READ 整理使用者看到的現象、預期結果、發生條件與最近的改動；讀專案規範與專案裡 `verify-` 開頭的驗證手冊；再讀取 `../panda-standards/rules/開工標準.md`，依它檢查工作區與分支並記下起點 commit。屬於微改動時照該規則直接改完並回報，不走後面的步驟。
 2. READ 讀取 `rules/重現與查因.md`；問題是變慢、操作不順或吃資源時，再讀取 `rules/效能問題.md`。
 3. DELEGATE 做出一個會因為這個 bug 而失敗的指令並實際跑過，再縮到最小案例。做不出來就停止，列出試過的方法與需要使用者提供的東西，不往下猜。
 
 ## Phase 2 -- 找到根因
 
-1. THINK 列出可推翻的假設並排序，把排序告訴使用者，但不必等回覆。
+1. WRITE 列出可推翻的假設並排序；讀取 `../panda-standards/rules/派工與審查規則.md`，執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py`，把假設排序與審查模型選單放在同一則訊息告訴使用者，不必等回覆；選單註明修正跨模組或屬於高風險改動才會派審查。使用者只要求排查時不附選單。
 2. DELEGATE 逐一驗證，一次只改一個變因，直到有執行期證據支持其中一個。
 3. THINK 使用者只要求排查時，在這裡停止並回報根因、證據與建議修法。
 
@@ -30,5 +30,5 @@ description: 嚴謹地查出並修好 bug：先做出會重現問題的指令，
 ## Phase 4 -- 證明修好並交付
 
 1. READ 讀取 `../panda-standards/rules/完成標準.md`，重跑原本的重現指令、新測試與完整測試，移除所有除錯碼與暫時檔。
-2. DELEGATE 修正跨模組，或碰到資料、權限、金流、公開 API 時，讀取 `../panda-standards/rules/派工與審查規則.md`，執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py` 讓使用者選審查模型，再依 `../panda-standards/templates/審查任務單.md` 與 `../panda-standards/templates/審查任務單.example.md` 派獨立審查，並依規則查證意見。
+2. DELEGATE 修正跨模組，或屬於派工規則定義的高風險改動時，用使用者選的審查模型（沒回覆就用建議的那個），依 `../panda-standards/templates/審查任務單.md` 與 `../panda-standards/templates/審查任務單.example.md` 派獨立審查，並依規則查證意見。
 3. WRITE 提交 commit，訊息寫明根因；依已載入的完成標準回報：壞在哪、為什麼、怎麼修、修正前後的執行結果、同類問題與未驗證項目。push 與開 PR 等使用者開口；要開 PR 時讀取 `../panda-standards/rules/PR說明標準.md`。

@@ -20,6 +20,7 @@ fi
 TOTAL_STAGES=0
 _STAGE_INDEX=0
 ENV_FILE="${ENV_FILE:-.env}"
+ENV_ALLOWED=""
 WRITTEN_ENV=()
 WRITTEN_SECRET=()
 WRITTEN_VAR=()
@@ -75,6 +76,24 @@ confirm() {
   [[ "$reply" =~ ^[Yy] ]]
 }
 
+enter_project() {
+  cd "$1" || { warn "找不到專案目錄：$1"; exit 1; }
+}
+
+_env_allowed() {
+  local rc=0
+  if [[ -z "$ENV_ALLOWED" ]]; then
+    ENV_ALLOWED=yes
+    git check-ignore -q -- "$ENV_FILE" 2>/dev/null || rc=$?
+    # 只有 1 代表在 repo 內且沒被忽略；128 是不在 repo 內
+    if (( rc == 1 )); then
+      warn "${ENV_FILE} 沒有被 git 忽略，寫進去的機密可能會被提交"
+      confirm "仍要寫入嗎？" || ENV_ALLOWED=no
+    fi
+  fi
+  [[ "$ENV_ALLOWED" == yes ]]
+}
+
 _existing() {
   [[ -f "$ENV_FILE" ]] || return 1
   local line value sq="'\\''"
@@ -99,7 +118,7 @@ ask() {
     input=""
     read -e -r -p "$p" input || rc=1
     (( existing_rc == 2 && !rc )) && [[ -z "$input" ]] || break
-    warn "無法安全解析 $ENV_FILE 裡的 $key，請重新貼上"
+    warn "無法安全解析 $ENV_FILE 裡的 ${key}，請重新貼上"
   done
   if (( rc )) && [[ -z "$input" ]]; then return 1; fi
   [[ -z "$input" && -n "$current" ]] && input="$current"
@@ -119,7 +138,7 @@ ask_secret() {
     read -rs input || rc=1
     printf '\n'
     (( existing_rc == 2 && !rc )) && [[ -z "$input" ]] || break
-    warn "無法安全解析 $ENV_FILE 裡的 $key，請重新貼上"
+    warn "無法安全解析 $ENV_FILE 裡的 ${key}，請重新貼上"
   done
   if (( rc )) && [[ -z "$input" ]]; then return 1; fi
   [[ -z "$input" && -n "$current" ]] && input="$current"
@@ -128,7 +147,12 @@ ask_secret() {
 
 write_env() {
   local key="$1" value="$2" tmp sq="'\\''"
+  if ! _env_allowed; then
+    SKIPPED+=("${ENV_FILE} 的 ${key}（先把 ${ENV_FILE} 加進 .gitignore 再重跑）")
+    return 0
+  fi
   [[ -e "$ENV_FILE" ]] || (umask 077 && : > "$ENV_FILE")
+  chmod 600 "$ENV_FILE"
   tmp=$(mktemp)
   grep -vE "^${key}=" "$ENV_FILE" > "$tmp" || true
   printf "%s='%s'\n" "$key" "${value//\'/$sq}" >> "$tmp"
@@ -148,8 +172,8 @@ set_secret() {
       return
     fi
   fi
-  SKIPPED+=("GitHub Secret $name（請手動執行：gh secret set $name）")
-  warn "略過 GitHub Secret $name：gh 尚未登入或不可用，稍後需手動補設"
+  SKIPPED+=("GitHub Secret ${name}（請手動執行：gh secret set ${name}）")
+  warn "略過 GitHub Secret ${name}：gh 尚未登入或不可用，稍後需手動補設"
 }
 
 set_var() {
@@ -162,13 +186,13 @@ set_var() {
     fi
   fi
   SKIPPED+=("GitHub Variable $name")
-  warn "略過 GitHub Variable $name：gh 尚未登入或不可用，稍後需手動補設"
+  warn "略過 GitHub Variable ${name}：gh 尚未登入或不可用，稍後需手動補設"
 }
 
 finish() {
   _clear
   printf '\n%s%s  ✓ 設定完成%s\n' "$BOLD" "$GREEN" "$RESET"
-  (( ${#WRITTEN_ENV[@]} ))    && note "已寫入 $ENV_FILE（${#WRITTEN_ENV[@]} 項）：${WRITTEN_ENV[*]}"
+  (( ${#WRITTEN_ENV[@]} ))    && note "已寫入 ${ENV_FILE}（${#WRITTEN_ENV[@]} 項）：${WRITTEN_ENV[*]}"
   (( ${#WRITTEN_SECRET[@]} )) && note "已設定 GitHub Secret（${#WRITTEN_SECRET[@]} 項）：${WRITTEN_SECRET[*]}"
   (( ${#WRITTEN_VAR[@]} ))    && note "已設定 GitHub Variable（${#WRITTEN_VAR[@]} 項）：${WRITTEN_VAR[*]}"
   if (( ${#SKIPPED[@]} )); then
@@ -185,6 +209,8 @@ finish() {
 run_wizard() {
 
 TOTAL_STAGES={{TOTAL_STAGES}}
+
+enter_project "{{PROJECT_DIR}}"
 
 banner "{{WIZARD_TITLE}}"
 

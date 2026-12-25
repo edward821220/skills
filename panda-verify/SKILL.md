@@ -23,7 +23,7 @@ description: 替專案建立或更新「驗證手冊」：怎麼啟動、怎麼�
 
 ## Phase 3 -- 寫手冊
 
-1. WRITE 依 `templates/驗證手冊.md` 的骨架並參考 `templates/驗證手冊.example.md` 撰寫，只寫跑過或查得到根據的內容。
+1. WRITE 先讀取 `../panda-standards/rules/開工標準.md` 並依 Rule 1 保護工作區與分支，再依 `templates/驗證手冊.md` 的骨架並參考 `templates/驗證手冊.example.md` 撰寫，只寫跑過或查得到根據的內容。
 2. WRITE 更新既有手冊時，對照程式碼與上次更新後的改動，只改過期與缺少的部分。產品行為跟手冊不同時，先判斷是手冊過期還是產品壞了；壞了就回報，不把手冊改成配合錯誤。
 
 ## Phase 4 -- 照手冊重跑一次並交付

@@ -3,7 +3,7 @@
 ## Session
 
 - 訪談主題：公司內部請假系統第一版需求澄清
-- 呼叫者：`/plan-with-class-diagram`
+- 呼叫者：`openspec-propose`
 - 是否要求詳記問答紀錄：是
 
 ## Round 1 Answers
