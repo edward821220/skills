@@ -94,13 +94,17 @@ def is_fence_close(line: str, fence_char: str, fence_len: int, in_quote: bool) -
     return bool(stripped) and len(stripped) >= fence_len and set(stripped) == {fence_char}
 
 
+def is_blockquote_fence_ended(line: str, fence: tuple[str, int, bool]) -> bool:
+    return fence[2] and not re.match(r"^[ ]*>", line)
+
+
 def iter_fence_states(text: str) -> list[tuple[str, bool, bool]]:
     """逐行標記 Markdown code fence 狀態，回傳 (line, is_fence_delim, inside_fence)。"""
     result: list[tuple[str, bool, bool]] = []
     fence: tuple[str, int, bool] | None = None
 
     for line in text.splitlines():
-        if fence is not None and fence[2] and not re.match(r"^[ ]*>", line):
+        if fence is not None and is_blockquote_fence_ended(line, fence):
             fence = None
         if fence is None:
             opened = match_fence_open(line)
@@ -149,7 +153,7 @@ def strip_html_comments_outside_code(text: str) -> str:
         line = raw_line.rstrip("\r\n")
         eol = raw_line[len(line) :]
 
-        if fence is not None and fence[2] and not re.match(r"^[ ]*>", line):
+        if fence is not None and is_blockquote_fence_ended(line, fence):
             fence = None
 
         if fence is not None:
@@ -647,12 +651,13 @@ def check_mixed_items(tasks_section: str) -> list[str]:
     active_unit = False
     prev_blank = True
     item_re = re.compile(r"^([ ]*)(?:[-*+]|\d+[.)])[ \t]+(.*)$")
+    thematic_re = re.compile(r"^[ ]{0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$")
 
     for line in clean.splitlines():
         if not line.strip():
             prev_blank = True
             continue
-        if re.match(r"^#{3,6}\s+", line):
+        if re.match(r"^#{3,6}\s+", line) or thematic_re.match(line):
             top_indent = None
             active_unit = False
             prev_blank = True
@@ -670,10 +675,7 @@ def check_mixed_items(tasks_section: str) -> list[str]:
                 units[-1][1].append(m.group(2).strip())
         elif active_unit and (
             line.startswith((" ", "\t"))
-            or (
-                not prev_blank
-                and not re.match(r"^(?:>|(?:[-*_][ \t]*){3,}$)", line.lstrip())
-            )
+            or (not prev_blank and not line.lstrip().startswith(">"))
         ):
             units[-1][1].append(line.strip())
             prev_blank = False
