@@ -1,6 +1,15 @@
+---
+role: researcher
+base_rule: {{SUBAGENT_BASE_RULES_PATH}}
+core_standards:
+  - {{CRITERIA_PATH}}
+conditional_standards:
+  - {{OTHER_STANDARD_PATHS}}
+---
+
 # researcher-task：{{TRACK_TITLE}}
 
-開工前請先完整閱讀並遵守子代理通用準則：`{{SUBAGENT_BASE_RULES_PATH}}`。你是這條軌的 researcher，只負責查證這份任務單指定的問題，全程只讀不改，完成後把結果寫到 `{{REPORT_PATH}}` 並停止。
+開工前請先完整閱讀並遵守上方 frontmatter 指定的 `base_rule`、`core_standards` 與 `conditional_standards`。你是這條軌的 researcher，只負責查證這份任務單指定的問題，全程只讀不改，完成後把結果寫到 `{{REPORT_PATH}}` 並停止。
 
 ## 這次要回答的問題
 
@@ -14,8 +23,6 @@
 
 ## 開始前先讀
 
-- 判準：`{{CRITERIA_PATH}}`
-- 其他相關標準：{{OTHER_STANDARD_PATHS}}
 - 專案與背景參考：{{PROJECT_CONTEXT_PATHS}}
 
 ## 預算與停止條件
@@ -34,4 +41,4 @@
 
 沒有查到確鑿證據就直說查不到，不要猜測補完。
 
-<!-- 沒有其他相關標準或專案背景參考時填「無」。 -->
+<!-- 沒有其他相關標準時，frontmatter 的 conditional_standards 填 []；沒有專案與背景參考時填「無」。 -->

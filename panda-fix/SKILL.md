@@ -24,12 +24,13 @@ description: 嚴謹地查出並修好 bug：先做出會重現問題的指令，
 ## Phase 3 -- 修正
 
 1. READ 讀取 `../panda-standards/rules/結構標準.md` 與 `../panda-standards/rules/測試標準.md`，決定修在哪一層；再對照 `../panda-standards/SKILL.md` Phase 1，讀取這次碰得到的其他標準（API、安全、資料遷移、查證官方文件）；碰到自主界線就先問。
-2. WRITE 先把最小案例寫成會失敗的測試並確認失敗原因正確，再做證據支持的最小修正。找不到適合的測試位置時，記錄原因並改用重現指令驗證。
-3. DELEGATE 搜尋同樣的錯誤是否出現在別處；範圍內的一起修，範圍外的列入回報。
+2. DELEGATE 動手前先搜尋同樣的錯誤是否出現在別處；範圍內的納入本次一起修，範圍外的列入回報。
+3. WRITE 單一或小範圍修正由 orchestrator 直接做：先把最小案例寫成會失敗的測試並確認失敗原因正確，再做證據支持的最小修正。找不到適合的測試位置時，記錄原因並改用重現指令驗證。
+4. DELEGATE 多項獨立修補或跨模組大型修復批次需要派 worker 時，讀取 `../panda-standards/rules/派工與審查規則.md`，確認 worker 模型已由使用者明確選定（未指定時先執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py` 跳出選單並停等，不可直接以建議選項開始），再依 `../panda-standards/templates/worker-task.md` 與 `../panda-standards/templates/worker-task.example.md` 寫出模式為 `fix` 的任務單（帶入原重現指令與已載入的排查規則），執行 `uv run <本 skill 目錄>/../panda-standards/scripts/check_task_brief.py --role worker --mode fix [--perf] <任務單路徑>` 通過後一次交給一個 worker；每批回報後由 orchestrator 讀 diff、實跑驗證、處理待刪檔案並提交。
 
 ## Phase 4 -- 證明修好並交付
 
 1. READ 讀取 `../panda-standards/rules/完成標準.md`，重跑原本的重現指令、新測試與完整測試，移除所有除錯碼與暫時檔。
-2. WRITE 若修正跨模組、碰到資料或公開 API，或可能屬於高風險改動，讀取 `../panda-standards/rules/派工與審查規則.md` 確認需派出的 reviewer 名額；有任一代理尚未由使用者指定模型時，執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py`，依已載入規則為每個未指定代理跳出選單並停下等待回覆，收到明確選擇前不派工（不可直接以建議選項開始）。
-3. DELEGATE 需要獨立審查時，依使用者為每個代理選定的模型與 `../panda-standards/templates/reviewer-task.md`、`../panda-standards/templates/reviewer-task.example.md` 派獨立審查，並依已載入規則查證意見。
-4. WRITE 提交 commit，訊息寫明根因；依已載入的完成標準回報：壞在哪、為什麼、怎麼修、修正前後的執行結果、同類問題與未驗證項目。push 與開 PR 等使用者開口；要開 PR 時讀取 `../panda-standards/rules/PR說明標準.md`。
+2. WRITE 若修正跨模組、碰到資料或公開 API，或可能屬於高風險改動，確認已讀取 `../panda-standards/rules/派工與審查規則.md` 並盤點需派出的 reviewer 名額；有任一代理尚未由使用者指定模型時，執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py`，依已載入規則為每個未指定代理跳出選單並停下等待回覆，收到明確選擇前不派工（不可直接以建議選項開始）。
+3. DELEGATE 需要獨立審查時，依使用者為每個代理選定的模型與 `../panda-standards/templates/reviewer-task.md`、`../panda-standards/templates/reviewer-task.example.md` 寫出模式為 `fix` 的任務單（帶入原重現指令與已載入的排查規則），執行 `uv run <本 skill 目錄>/../panda-standards/scripts/check_task_brief.py --role reviewer --mode fix [--perf] <任務單路徑>` 通過後派獨立審查，並依已載入規則查證意見。
+4. WRITE 提交尚未提交的修正（若有），訊息寫明根因；依已載入的完成標準回報：壞在哪、為什麼、怎麼修、修正前後的執行結果、同類問題與未驗證項目。push 與開 PR 等使用者開口；要開 PR 時讀取 `../panda-standards/rules/PR說明標準.md`。

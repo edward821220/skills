@@ -31,7 +31,7 @@ OpenSpec change 的實作入口，替實作加上工程規範。跟 `openspec-ap
 ## Phase 3 -- 逐批實作
 
 1. DELEGATE 第一次動手前，若 Phase 1 記下的 `lifecycle` 有 `before`，依 `lifecycle.handling` 執行一次。
-2. DELEGATE 一次處理一個批次。整個 change 只有一兩個任務時由 orchestrator 自己寫，並遵守 `../panda-standards/rules/測試標準.md`；否則確認 worker 模型已由使用者明確選定（未選定不得以建議選項開工），依 `../panda-standards/templates/worker-task.md` 與 `../panda-standards/templates/worker-task.example.md` 寫任務單，交給一個 worker。
+2. DELEGATE 一次處理一個批次。整個 change 只有一兩個任務時由 orchestrator 自己寫，並遵守 `../panda-standards/rules/測試標準.md`；否則確認 worker 模型已由使用者明確選定（未選定不得以建議選項開工），依 `../panda-standards/templates/worker-task.md` 與 `../panda-standards/templates/worker-task.example.md` 寫出模式為 `implement` 的任務單，執行 `uv run <本 skill 目錄>/../panda-standards/scripts/check_task_brief.py --role worker --mode implement <任務單路徑>` 通過後交給一個 worker。
 3. READ worker 回報後，orchestrator 讀完整份 diff，親自跑測試並照使用者的方式操作這一批的功能。不合格就退回同一個 worker 並附上具體證據。回報列出的待刪檔案由 orchestrator 刪除後再驗證。
 4. DELEGATE 這一批會寫入資料、碰到公開 API，或屬於派工規則定義的高風險改動時，當下就依 Phase 4 的方式審這一批（含對先前未選定模型的 reviewer 先跳選單停等），不等到最後。
 5. WRITE 合格後，重新執行 apply 指示，依每個任務的 `sourcePath` 與 `line` 找到那一行，內容相符才勾選，而且只勾完整做到的任務；勾完再執行一次，確認這些任務已是完成狀態，再把這一批提交成 commit；範圍內的重構獨立一個 commit。
@@ -41,7 +41,7 @@ OpenSpec change 的實作入口，替實作加上工程規範。跟 `openspec-ap
 
 1. READ 讀取 `../panda-standards/rules/完成標準.md`，從起點 commit 開始，orchestrator 先自己核對一次，修掉看得到的問題。
 2. WRITE 依已載入的派工與審查規則確認本次實際採用的審查檔位（單軸、雙軸隔離或實跑對抗）與全部 reviewer 名額；若有任一即將派出的 reviewer 尚未由使用者選定模型（例如終審新增第二軸或升級對抗審查），執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py` 為每個未指定代理跳出選單並停下等待回覆，收到明確選擇前不派工（不可直接以建議選項開始）。
-3. DELEGATE 全部 reviewer 模型皆已明確選定後，依 `../panda-standards/templates/reviewer-task.md` 與 `../panda-standards/templates/reviewer-task.example.md` 寫任務單，派全新的 reviewer 審整段 diff。
+3. DELEGATE 全部 reviewer 模型皆已明確選定後，依 `../panda-standards/templates/reviewer-task.md` 與 `../panda-standards/templates/reviewer-task.example.md` 寫出模式為 `implement` 的任務單，執行 `uv run <本 skill 目錄>/../panda-standards/scripts/check_task_brief.py --role reviewer --mode implement [--axis <full|spec|standards>] <任務單路徑>` 通過後派全新的 reviewer 審整段 diff。
 4. THINK 依已載入的派工規則逐則查證意見、修正並重審；達到輪數上限仍有必須修的問題，就停下來把狀況交給使用者決定，不進入 Phase 5。
 
 ## Phase 5 -- 交付

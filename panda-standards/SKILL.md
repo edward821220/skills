@@ -25,7 +25,8 @@ disable-model-invocation: true
 
 ## Phase 2 -- 派工與獨立審查
 
-1. READ 需要派 worker、reviewer、scanner、researcher 或 verifier 時，讀取 `rules/派工與審查規則.md`，並在任務單第一行要求子代理先讀 `rules/子代理通用準則.md`。
+1. READ 需要派 worker、reviewer、scanner、researcher 或 verifier 時，讀取 `rules/派工與審查規則.md`，並依已載入規則決定任務單 frontmatter 應填的方法論規則、條件觸發標準、授權能力 skill 與環境注意（`base_rule` 一律指向 `rules/子代理通用準則.md`）。
 2. DELEGATE 任何派工前，依已載入規則盤點所有尚未指定模型的代理；只要有任一代理未由使用者指定，執行 `uv run <panda-standards 目錄>/scripts/list_paseo_profiles.py` 取得全部 Paseo profiles，為每個未指定代理跳出選單並停下等待回覆（不可直接以建議選項開始）；收到全部選定後，加上 `--profile <id>` 重跑取得派工參數。
 3. WRITE 派 worker 前，依 `templates/worker-task.md` 的骨架並參考 `templates/worker-task.example.md` 寫出任務單。
 4. WRITE 派 reviewer 前，依 `templates/reviewer-task.md` 的骨架並參考 `templates/reviewer-task.example.md` 寫出任務單。
+5. DELEGATE 執行 `paseo run` 前，執行 `uv run <panda-standards 目錄>/scripts/check_task_brief.py --role <worker|reviewer|scanner|researcher|verifier> [--mode <implement|fix|refactor|mixed>] [--axis <full|spec|standards>] [--perf] <任務單路徑>` 確認任務單齊全；未通過時補齊再派工。

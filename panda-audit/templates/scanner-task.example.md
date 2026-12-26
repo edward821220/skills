@@ -1,6 +1,14 @@
+---
+role: scanner
+base_rule: /Users/edward/.agents/skills/panda-standards/rules/子代理通用準則.md
+core_standards:
+  - /Users/edward/.agents/skills/panda-audit/rules/掃描與候選判準.md
+  - /Users/edward/.agents/skills/panda-standards/rules/結構標準.md
+---
+
 # scanner-task：第 3 區，批改與作答
 
-開工前請先完整閱讀並遵守子代理通用準則：`/Users/edward/.agents/skills/panda-standards/rules/子代理通用準則.md`。你負責掃描專案的其中一區，找出值得重構的結構問題，全程只讀不改，完成後把報告寫到 `/tmp/panda-audit-ultralearning/area-3.md`。
+開工前請先完整閱讀並遵守上方 frontmatter 指定的 `base_rule` 與 `core_standards`。你負責掃描專案的其中一區，找出值得重構的結構問題，全程只讀不改，完成後把報告寫到 `/tmp/panda-audit-ultralearning/area-3.md`。
 
 ## 範圍
 
@@ -14,8 +22,6 @@
 
 ## 開始前先讀
 
-- 判準：`/Users/edward/.agents/skills/panda-audit/rules/掃描與候選判準.md`
-- 結構標準：`/Users/edward/.agents/skills/panda-standards/rules/結構標準.md`
 - 專案規範與已決定的事：`AGENTS.md` 的 Architectural Decisions；`docs/STORAGE_STRATEGY.md` 已決定作答先存本機再同步
 
 ## 使用者在意的事

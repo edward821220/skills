@@ -1,6 +1,15 @@
+---
+role: researcher
+base_rule: /Users/edward/.agents/skills/panda-standards/rules/子代理通用準則.md
+core_standards:
+  - /Users/edward/.agents/skills/panda-research/rules/拆題與來源查證判準.md
+conditional_standards:
+  - /Users/edward/.agents/skills/panda-standards/rules/查證官方文件.md
+---
+
 # researcher-task：第 1 軌，D1 與 Turso 寫入限制與區域讀取架構
 
-開工前請先完整閱讀並遵守子代理通用準則：`/Users/edward/.agents/skills/panda-standards/rules/子代理通用準則.md`。你是這條軌的 researcher，只負責查證這份任務單指定的問題，全程只讀不改，完成後把結果寫到 `/tmp/panda-research-edge-db/track-1.md` 並停止。
+開工前請先完整閱讀並遵守上方 frontmatter 指定的 `base_rule`、`core_standards` 與 `conditional_standards`。你是這條軌的 researcher，只負責查證這份任務單指定的問題，全程只讀不改，完成後把結果寫到 `/tmp/panda-research-edge-db/track-1.md` 並停止。
 
 ## 這次要回答的問題
 
@@ -14,8 +23,6 @@
 
 ## 開始前先讀
 
-- 判準：`/Users/edward/.agents/skills/panda-research/rules/拆題與來源查證判準.md`
-- 其他相關標準：`/Users/edward/.agents/skills/panda-standards/rules/查證官方文件.md`
 - 專案與背景參考：`wrangler.toml`、`package.json`
 
 ## 預算與停止條件
