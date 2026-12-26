@@ -1,6 +1,6 @@
-# 寫手任務單：{{BATCH_TITLE}}
+# worker-task：{{BATCH_TITLE}}
 
-開工前請先完整閱讀並遵守子代理通用準則：`{{SUBAGENT_BASE_RULES_PATH}}`。你是這個批次唯一的寫手，只做這份任務單的內容，完成後把回報寫到 `{{REPORT_PATH}}` 並停止。
+開工前請先完整閱讀並遵守子代理通用準則：`{{SUBAGENT_BASE_RULES_PATH}}`。你是這個批次唯一的 worker，只做這份任務單的內容，完成後把回報寫到 `{{REPORT_PATH}}` 並停止。
 
 ## 目標
 
@@ -27,7 +27,7 @@
 
 {{DELETIONS}}
 
-移除所有引用，但不要自己刪除整個檔案；把可以刪的檔案列在回報，由主導刪除。
+移除所有引用，但不要自己刪除整個檔案；把可以刪的檔案列在回報，由 orchestrator 刪除。
 
 ## 範圍
 
@@ -47,4 +47,4 @@
 4. 需要決定的事
 5. 改動的檔案，以及可以刪除的檔案
 
-不要 commit，不要勾選 `tasks.md`，由主導處理。
+不要 commit，不要勾選 `tasks.md`，由 orchestrator 處理。

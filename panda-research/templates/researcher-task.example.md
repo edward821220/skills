@@ -1,6 +1,6 @@
-# 研究任務單：第 1 軌，D1 與 Turso 寫入限制與區域讀取架構
+# researcher-task：第 1 軌，D1 與 Turso 寫入限制與區域讀取架構
 
-開工前請先完整閱讀並遵守子代理通用準則：`/Users/edward/.agents/skills/panda-standards/rules/子代理通用準則.md`。你是這次研究的單軌調查者，只負責查證這份任務單指定的問題，全程只讀不改，完成後把結果寫到 `/tmp/panda-research-edge-db/track-1.md` 並停止。
+開工前請先完整閱讀並遵守子代理通用準則：`/Users/edward/.agents/skills/panda-standards/rules/子代理通用準則.md`。你是這條軌的 researcher，只負責查證這份任務單指定的問題，全程只讀不改，完成後把結果寫到 `/tmp/panda-research-edge-db/track-1.md` 並停止。
 
 ## 這次要回答的問題
 

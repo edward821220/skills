@@ -1,6 +1,6 @@
-# 寫手任務單：批次 1，逐題交卷
+# worker-task：批次 1，逐題交卷
 
-開工前請先完整閱讀並遵守子代理通用準則：`/Users/edward/.agents/skills/panda-standards/rules/子代理通用準則.md`。你是這個批次唯一的寫手，只做這份任務單的內容，完成後把回報寫到 `/tmp/panda-add-handwriting/batch-1-report.md` 並停止。
+開工前請先完整閱讀並遵守子代理通用準則：`/Users/edward/.agents/skills/panda-standards/rules/子代理通用準則.md`。你是這個批次唯一的 worker，只做這份任務單的內容，完成後把回報寫到 `/tmp/panda-add-handwriting/batch-1-report.md` 並停止。
 
 ## 目標
 
@@ -29,7 +29,7 @@
 
 - `src/drill/localAnswers.ts` 與它的測試，由 `submissions.ts` 取代
 
-移除所有引用，但不要自己刪除整個檔案；把可以刪的檔案列在回報，由主導刪除。
+移除所有引用，但不要自己刪除整個檔案；把可以刪的檔案列在回報，由 orchestrator 刪除。
 
 ## 範圍
 
@@ -51,4 +51,4 @@
 4. 需要決定的事
 5. 改動的檔案，以及可以刪除的檔案
 
-不要 commit，不要勾選 `tasks.md`，由主導處理。
+不要 commit，不要勾選 `tasks.md`，由 orchestrator 處理。

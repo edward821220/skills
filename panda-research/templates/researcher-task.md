@@ -1,6 +1,6 @@
-# 研究任務單：{{TRACK_TITLE}}
+# researcher-task：{{TRACK_TITLE}}
 
-開工前請先完整閱讀並遵守子代理通用準則：`{{SUBAGENT_BASE_RULES_PATH}}`。你是這次研究的單軌調查者，只負責查證這份任務單指定的問題，全程只讀不改，完成後把結果寫到 `{{REPORT_PATH}}` 並停止。
+開工前請先完整閱讀並遵守子代理通用準則：`{{SUBAGENT_BASE_RULES_PATH}}`。你是這條軌的 researcher，只負責查證這份任務單指定的問題，全程只讀不改，完成後把結果寫到 `{{REPORT_PATH}}` 並停止。
 
 ## 這次要回答的問題
 
