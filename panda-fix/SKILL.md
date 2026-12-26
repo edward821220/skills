@@ -17,7 +17,7 @@ description: 嚴謹地查出並修好 bug：先做出會重現問題的指令，
 
 ## Phase 2 -- 找到根因
 
-1. WRITE 列出可推翻的假設並排序；讀取 `../panda-standards/rules/派工與審查規則.md`，執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py`，把假設排序與審查模型選單放在同一則訊息告訴使用者，不必等回覆；選單註明修正跨模組、碰到資料或公開 API，或屬於高風險改動才會派審查。使用者只要求排查時不附選單。
+1. WRITE 列出可推翻的假設並排序，告知使用者後開始驗證。
 2. DELEGATE 逐一驗證，一次只改一個變因，直到有執行期證據支持其中一個。
 3. THINK 使用者只要求排查時，在這裡停止並回報根因、證據與建議修法。
 
@@ -30,5 +30,6 @@ description: 嚴謹地查出並修好 bug：先做出會重現問題的指令，
 ## Phase 4 -- 證明修好並交付
 
 1. READ 讀取 `../panda-standards/rules/完成標準.md`，重跑原本的重現指令、新測試與完整測試，移除所有除錯碼與暫時檔。
-2. DELEGATE 修正跨模組、碰到資料或公開 API，或屬於派工規則定義的高風險改動時，用使用者選的審查模型（沒回覆就用建議的那個），依 `../panda-standards/templates/審查任務單.md` 與 `../panda-standards/templates/審查任務單.example.md` 派獨立審查，並依規則查證意見。
-3. WRITE 提交 commit，訊息寫明根因；依已載入的完成標準回報：壞在哪、為什麼、怎麼修、修正前後的執行結果、同類問題與未驗證項目。push 與開 PR 等使用者開口；要開 PR 時讀取 `../panda-standards/rules/PR說明標準.md`。
+2. WRITE 若修正跨模組、碰到資料或公開 API，或可能屬於高風險改動，讀取 `../panda-standards/rules/派工與審查規則.md` 確認需派出的審查代理名額；有任一代理尚未由使用者指定模型時，執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py`，依已載入規則為每個未指定代理跳出選單並停下等待回覆，收到明確選擇前不派工（不可直接以建議選項開始）。
+3. DELEGATE 需要獨立審查時，依使用者為每個代理選定的模型與 `../panda-standards/templates/審查任務單.md`、`../panda-standards/templates/審查任務單.example.md` 派獨立審查，並依已載入規則查證意見。
+4. WRITE 提交 commit，訊息寫明根因；依已載入的完成標準回報：壞在哪、為什麼、怎麼修、修正前後的執行結果、同類問題與未驗證項目。push 與開 PR 等使用者開口；要開 PR 時讀取 `../panda-standards/rules/PR說明標準.md`。

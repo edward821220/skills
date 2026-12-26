@@ -19,17 +19,18 @@ description: 在不改變對外行為的前提下改善程式碼結構：先固�
 ## Phase 2 -- 定目標結構
 
 1. READ 讀取 `../panda-standards/rules/結構標準.md`，再對照 `../panda-standards/SKILL.md` Phase 1，讀取這次碰得到的其他標準（API、安全、資料遷移、查證官方文件）；找出缺少的結構，並說明改完後哪些分支、層或狀態會消失。說不出會消失什麼，就告訴使用者不值得改並停止。
-2. WRITE 讀取 `../panda-standards/rules/派工與審查規則.md`，執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py`，用一則訊息向使用者說明目標結構、要刪的東西、步驟、影響範圍，並附上審查模型選單（只動單一檔案、不派審查時不附；要派寫手時一併問寫手模型）；依結構標準的自主界線判斷，必須先問的取得同意才繼續，其他情況說明後直接進行。
+2. WRITE 整個重構只有一兩個步驟時由主導自己搬，不派寫手；超過兩個步驟時預計派寫手。預計會派寫手或獨立審查時，讀取 `../panda-standards/rules/派工與審查規則.md` 確認需派出的代理清單；有任一代理尚未由使用者指定模型時，執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py`。用一則訊息向使用者說明目標結構、要刪的東西、步驟與影響範圍，並依已載入規則為每個未指定代理跳出模型選單；凡碰到自主界線或有任一代理待選模型，一律停下等待明確回覆（不可直接以建議選項開始），僅在不派任何代理且未碰自主界線的單檔重構時說明後直接進行。
 
 ## Phase 3 -- 小步搬移
 
 1. WRITE 先刪掉死碼與只轉手的層，再搬到新結構。每一步都跑行為檢查並維持綠燈，各自提交；變紅就還原這一步。
 2. DELEGATE 更換內部 API 時，同一次改完所有呼叫端並刪除舊的；大量機械式修改寫成腳本執行。用搜尋確認程式碼、測試、設定、文件與字串都沒有殘留。
-3. DELEGATE 需要派寫手時，依已載入的派工規則與 `../panda-standards/templates/寫手任務單.md` 與 `../panda-standards/templates/寫手任務單.example.md` 交付。
+3. DELEGATE Phase 2 判定需要派寫手時，依已載入的派工規則與 `../panda-standards/templates/寫手任務單.md`、`../panda-standards/templates/寫手任務單.example.md` 寫任務單，一次交給一個寫手依步驟搬移、驗證與提交；交付前先確認寫手模型已由使用者明確選定（若 Phase 2 未預排寫手，先確認已讀取 `../panda-standards/rules/派工與審查規則.md` 並執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py` 為寫手跳出選單並停下等待回覆，不可直接以建議選項開始）。
 
 ## Phase 4 -- 證明行為沒變並交付
 
 1. READ 讀取 `../panda-standards/rules/完成標準.md`，依已載入的驗證規則比對改動前後的行為，並實際操作一次受影響的功能。
-2. DELEGATE 用使用者選的審查模型（沒回覆就用建議的那個），依 `../panda-standards/templates/審查任務單.md` 與 `../panda-standards/templates/審查任務單.example.md` 派獨立審查，並依規則查證意見。只動單一檔案的小重構可以省略，但要在回報中寫明。
-3. THINK 確認改完真的比較好懂；沒有就還原，並說明原因。
-4. WRITE 依已載入的完成標準回報：消失了什麼、行為不變的證據、另外發現的問題與未驗證項目。push 與開 PR 等使用者開口；要開 PR 時讀取 `../panda-standards/rules/PR說明標準.md`。
+2. WRITE 只動單一檔案的小重構可以省略獨立審查，但要在回報中寫明；其餘情況於派審查前確認本次每個審查代理皆已由使用者選定模型，若有尚未指定或中途新增的代理（含原以為只動單檔而未讀派工規則者），先確認已讀取 `../panda-standards/rules/派工與審查規則.md` 並執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py`，依已載入規則為每個未指定代理跳出選單並停下等待回覆，收到明確選擇前不派工（不可直接以建議選項開始）。
+3. DELEGATE 收到每個審查代理的明確模型選擇後，依 `../panda-standards/templates/審查任務單.md` 與 `../panda-standards/templates/審查任務單.example.md` 派獨立審查，並依已載入規則查證意見。
+4. THINK 確認改完真的比較好懂；沒有就還原，並說明原因。
+5. WRITE 依已載入的完成標準回報：消失了什麼、行為不變的證據、另外發現的問題與未驗證項目。push 與開 PR 等使用者開口；要開 PR 時讀取 `../panda-standards/rules/PR說明標準.md`。

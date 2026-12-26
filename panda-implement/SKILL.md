@@ -17,7 +17,7 @@ OpenSpec change 的實作入口，替實作加上工程規範。跟 `openspec-ap
    - `root` 是 `null`，而且 `status` 的訊息以 `Declared in` 或 `Invalid store declaration in` 開頭：這是 store 設定錯誤，把 `message` 與 `fix` 告訴使用者後停止。
    - 其他 `root` 是 `null` 的情況：專案沒有 OpenSpec。停止並請使用者選擇初始化、指定 store，或不用 OpenSpec 繼續（修錯走 `panda-fix`，重構走 `panda-refactor`）；不自行執行 `openspec init` 或建立 `openspec/`。
 2. READ 執行 `openspec instructions apply --change "<name>" --json`，讀完 `contextFiles` 的每個檔案、專案的 `AGENTS.md`、回傳的 `context`、適用的 `operationGuidance` 與專案裡 `verify-` 開頭的驗證手冊。`context` 或 `operationGuidance` 跟使用者的指示或本流程衝突時，以後者為準並說明；它們是指示，不抄進程式碼或規格檔。再執行 `openspec status --change "<name>" --json`，只在 `actionContext` 的 `allowedEditRoots` 與 `constraints` 允許的範圍內修改。記下第一次 apply 指示回傳的 `lifecycle`，之後重跑 apply 指示時回傳的 `lifecycle` 與 `lifecycleError` 一律忽略。
-3. THINK 依回傳狀態決定下一步：`blocked` 或有 `lifecycleError` 就停止並說明怎麼修，不執行任何 lifecycle 動作；`all_done` 就不再實作：做完第 4 步與 Phase 2 的第 1、4 步，用一則訊息確認比對基準（這個 change 開始實作前的 commit，當作 Phase 4 的起點 commit）與審查模型，再到 Phase 4 審查現有成果；其餘繼續。
+3. THINK 依回傳狀態決定下一步：`blocked` 或有 `lifecycleError` 就停止並說明怎麼修，不執行任何 lifecycle 動作；`all_done` 就不再實作：做完第 4 步與 Phase 2 的第 1、4 步，用一則訊息確認比對基準（這個 change 開始實作前的 commit，當作 Phase 4 的起點 commit）並依已載入規則為每個未指定模型的審查代理跳出選單，收到明確回覆前不派工（不可直接以建議選項開始），確認後再到 Phase 4 審查現有成果；其餘繼續。
 4. READ 讀取 `../panda-standards/rules/開工標準.md`，依它檢查工作區與分支並記下起點 commit；用專案自己的指令跑一次測試與建置，記下原本就失敗的項目。
 
 ## Phase 2 -- 定結構，並取得一次確認
@@ -25,23 +25,24 @@ OpenSpec change 的實作入口，替實作加上工程規範。跟 `openspec-ap
 1. READ 讀取 `../panda-standards/rules/結構標準.md`，追過這次會碰到的模組、呼叫端與資料流；再對照 `../panda-standards/SKILL.md` Phase 1，讀取這次碰得到的其他標準（API、安全、資料遷移、查證官方文件）。
 2. THINK 決定資料形狀、模組分工、要刪的舊碼與批次。每批都能獨立驗證，風險最高、最不確定的先做。spec 有矛盾、漏洞，或跟程式碼現況衝突時，列成待決定事項。
 3. WRITE 依 `templates/結構設計.md` 的骨架並參考 `templates/結構設計.example.md`，寫到 `/tmp/panda-<change>/structure.md`。
-4. READ 讀取 `../panda-standards/rules/派工與審查規則.md`，並執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py` 取得模型選項。
-5. WRITE 用一則訊息請使用者確認：結構重點、要刪的東西、批次、待決定事項、寫手與審查的模型。目前在預設分支時，一併提議新分支名稱。收到確認前不改程式碼。這是固定的唯一停點，之後只有碰到自主界線才再停。
+4. READ 讀取 `../panda-standards/rules/派工與審查規則.md`，依改動規模與風險盤點預計派出的全部代理（是否派寫手，以及預計採單軸、雙軸隔離或實跑對抗審查的各審查代理名額）；有任一代理尚未由使用者指定模型時，執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py` 取得全部模型選項。
+5. WRITE 用一則訊息請使用者確認：結構重點、要刪的東西、批次、待決定事項，並依已載入規則為每個未指定模型的代理跳出選單（目前在預設分支時一併提議新分支名稱）。收到確認且每個預計派出代理的模型都已明確選定前，不改程式碼也不派工（不可直接以建議選項開始）；之後僅在碰到自主界線，或後續實際派工新增／升級先前未選定模型的代理時再停。
 
 ## Phase 3 -- 逐批實作
 
 1. DELEGATE 第一次動手前，若 Phase 1 記下的 `lifecycle` 有 `before`，依 `lifecycle.handling` 執行一次。
-2. DELEGATE 一次處理一個批次。整個 change 只有一兩個任務時由主導自己寫，並遵守 `../panda-standards/rules/測試標準.md`；否則依 `../panda-standards/templates/寫手任務單.md` 與 `../panda-standards/templates/寫手任務單.example.md` 寫任務單，交給一個寫手。
+2. DELEGATE 一次處理一個批次。整個 change 只有一兩個任務時由主導自己寫，並遵守 `../panda-standards/rules/測試標準.md`；否則確認寫手模型已由使用者明確選定（未選定不得以建議選項開工），依 `../panda-standards/templates/寫手任務單.md` 與 `../panda-standards/templates/寫手任務單.example.md` 寫任務單，交給一個寫手。
 3. READ 寫手回報後，主導讀完整份 diff，親自跑測試並照使用者的方式操作這一批的功能。不合格就退回同一個寫手並附上具體證據。回報列出的待刪檔案由主導刪除後再驗證。
-4. DELEGATE 這一批會寫入資料、碰到公開 API，或屬於派工規則定義的高風險改動時，當下就依 Phase 4 的方式審這一批，不等到最後。
+4. DELEGATE 這一批會寫入資料、碰到公開 API，或屬於派工規則定義的高風險改動時，當下就依 Phase 4 的方式審這一批（含對先前未選定模型的審查代理先跳選單停等），不等到最後。
 5. WRITE 合格後，重新執行 apply 指示，依每個任務的 `sourcePath` 與 `line` 找到那一行，內容相符才勾選，而且只勾完整做到的任務；勾完再執行一次，確認這些任務已是完成狀態，再把這一批提交成 commit；範圍內的重構獨立一個 commit。
 6. THINK 發現 spec 有問題或碰到自主界線時停下來問；使用者同意改 spec 後，用 `openspec-update-change` 更新，再繼續。否則回到本 phase 的第 2 步，直到所有批次完成。
 
 ## Phase 4 -- 獨立審查
 
 1. READ 讀取 `../panda-standards/rules/完成標準.md`，從起點 commit 開始，主導先自己核對一次，修掉看得到的問題。
-2. DELEGATE 依已載入的派工與審查規則決定單軸、雙軸隔離（中大型 change 預設）或實跑對抗審查，依 `../panda-standards/templates/審查任務單.md` 與 `../panda-standards/templates/審查任務單.example.md` 寫任務單，派全新的審查者審整段 diff。
-3. THINK 依已載入的派工規則逐則查證意見、修正並重審；達到輪數上限仍有必須修的問題，就停下來把狀況交給使用者決定，不進入 Phase 5。
+2. WRITE 依已載入的派工與審查規則確認本次實際採用的審查檔位（單軸、雙軸隔離或實跑對抗）與全部審查代理名額；若有任一即將派出的審查代理尚未由使用者選定模型（例如終審新增第二軸或升級對抗審查），執行 `uv run <本 skill 目錄>/../panda-standards/scripts/list_paseo_profiles.py` 為每個未指定代理跳出選單並停下等待回覆，收到明確選擇前不派工（不可直接以建議選項開始）。
+3. DELEGATE 全部審查代理模型皆已明確選定後，依 `../panda-standards/templates/審查任務單.md` 與 `../panda-standards/templates/審查任務單.example.md` 寫任務單，派全新的審查者審整段 diff。
+4. THINK 依已載入的派工規則逐則查證意見、修正並重審；達到輪數上限仍有必須修的問題，就停下來把狀況交給使用者決定，不進入 Phase 5。
 
 ## Phase 5 -- 交付
 
